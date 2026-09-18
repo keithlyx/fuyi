@@ -1,0 +1,24 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "instructions": [
+    "AGENTS.md",
+    "PROJECT_BRIEF.md",
+    "PROJECT_STATUS.md"
+  ],
+  "permission": {
+    "edit": "ask",
+    "bash": "ask",
+    "task": "deny",
+    "external_directory": "deny"
+  },
+  "watcher": {
+    "ignore": [
+      ".git/**",
+      ".opencode/.cache/**",
+      "node_modules/**",
+      "dist/**",
+      "build/**",
+      "coverage/**"
+    ]
+  }
+}

@@ -1,0 +1,84 @@
+version: 1
+permission_semantics:
+  allow: operation may run without approval
+  ask: operation requires human approval
+  deny: operation is unavailable to the role
+
+roles:
+  orchestrator:
+    mode: primary
+    read: allow
+    search: allow
+    task: allow-listed-only
+    state_and_planning_edits: allow
+    application_source_edits: deny
+    dependency_installation: ask
+    destructive_shell: deny
+    deployment: deny
+    approved_task_targets:
+      - researcher
+      - implementer
+      - reviewer
+      - hardware-test-planner
+      - senior-engineer
+      - principal-escalation
+  researcher:
+    mode: subagent
+    read: allow
+    search: allow
+    research_documentation_edits: allow
+    application_source_edits: deny
+    destructive_shell: deny
+    task: deny
+    deployment: deny
+  implementer:
+    mode: subagent
+    read: allow
+    search: allow
+    source_test_and_relevant_documentation_edits: allow
+    safe_development_commands: allow
+    package_manager_commands_required_by_task: ask
+    destructive_git: ask
+    force_push: deny
+    secret_manipulation: deny
+    task: deny
+    deployment: deny
+  reviewer:
+    mode: subagent
+    read: allow
+    search: allow
+    git_diff_status_and_safe_verification: allow
+    source_edits: deny
+    documentation_edits: deny
+    dependency_installation: deny
+    destructive_shell: deny
+    task: deny
+    deployment: deny
+  hardware-test-planner:
+    mode: subagent
+    read: allow
+    hardware_documentation_edits: allow
+    source_edits: deny
+    task: deny
+    deployment: deny
+  senior-engineer:
+    mode: subagent
+    read: allow
+    search: allow
+    safe_inspection_and_tests: allow
+    routine_source_edits: deny
+    task: deny
+    deployment: deny
+  principal-escalation:
+    mode: subagent
+    hidden: true
+    read: allow
+    advisory_output: allow
+    source_and_documentation_edits: deny
+    task: deny
+    deployment: deny
+
+known_enforcement_limitations:
+  - OpenCode permissions gate tools and command patterns; they are not a complete path-based filesystem MAC policy.
+  - Role prompts and task state remain required for designated-document boundaries.
+  - The validator checks configuration intent and repository structure but does not simulate a missing OpenCode runtime.
