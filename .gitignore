@@ -1,0 +1,39 @@
+# Secrets and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+service-account*.json
+*-credentials.json
+*token*
+*secret*
+
+# Local OpenCode state and caches
+.opencode/.cache/
+.opencode/*.local.*
+.opencode/local/
+
+# Build and dependency output
+node_modules/
+dist/
+build/
+coverage/
+.gradle/
+.idea/
+.vscode/
+
+# OS/editor noise
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*.tmp
+
+# Local worktree containers
+.worktrees/
+worktrees/
