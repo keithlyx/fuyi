@@ -1,0 +1,205 @@
+$ErrorActionPreference = 'Stop'
+
+$root = Split-Path -Parent $PSScriptRoot
+$results = [System.Collections.Generic.List[object]]::new()
+
+function Get-RepoPath {
+    param([Parameter(Mandatory = $true)][string]$RelativePath)
+    return Join-Path $root $RelativePath
+}
+
+function Read-RepoText {
+    param([Parameter(Mandatory = $true)][string]$RelativePath)
+    return Get-Content -LiteralPath (Get-RepoPath $RelativePath) -Raw
+}
+
+function Assert-Condition {
+    param(
+        [Parameter(Mandatory = $true)][bool]$Condition,
+        [Parameter(Mandatory = $true)][string]$Message
+    )
+    if (-not $Condition) {
+        throw $Message
+    }
+}
+
+function Invoke-RepositoryCheck {
+    param(
+        [Parameter(Mandatory = $true)][string]$Name,
+        [Parameter(Mandatory = $true)][scriptblock]$Check
+    )
+
+    try {
+        & $Check | Out-Null
+        $results.Add([pscustomobject]@{ name = $Name; status = 'PASS'; detail = 'Repository check passed' })
+        Write-Output "PASS  $Name"
+    }
+    catch {
+        $detail = $_.Exception.Message
+        $results.Add([pscustomobject]@{ name = $Name; status = 'FAIL'; detail = $detail })
+        Write-Output "FAIL  $Name :: $detail"
+    }
+}
+
+$requiredFiles = @(
+    'AGENTS.md',
+    'PROJECT_BRIEF.md',
+    'PROJECT_STATUS.md',
+    '.gitignore',
+    'opencode.json',
+    'config/model-policy.yaml',
+    'config/permission-matrix.yaml',
+    'tasks/roadmap.md',
+    'tasks/schemas/task-frontmatter.md',
+    'tasks/active/BOOTSTRAP-001.md',
+    'tasks/evidence/README.md',
+    'docs/policies/source-and-licensing.md',
+    'docs/policies/dependency-governance.md',
+    'docs/policies/secrets.md',
+    'docs/policies/git-and-worktrees.md',
+    'docs/policies/verification-and-escalation.md',
+    'docs/research/agent-skills-installation.md',
+    'docs/superpowers/specs/2026-09-18-agentic-opencode-bootstrap-design.md',
+    'docs/superpowers/plans/2026-09-18-agentic-opencode-bootstrap.md'
+)
+
+Invoke-RepositoryCheck 'required repository files' {
+    foreach ($file in $requiredFiles) {
+        Assert-Condition (Test-Path -LiteralPath (Get-RepoPath $file) -PathType Leaf) "Missing file: $file"
+    }
+}
+
+Invoke-RepositoryCheck 'OpenCode JSON configuration' {
+    $config = Read-RepoText 'opencode.json' | ConvertFrom-Json
+    Assert-Condition ($config.'$schema' -eq 'https://opencode.ai/config.json') 'OpenCode schema URL is incorrect'
+    Assert-Condition ($config.instructions -contains 'AGENTS.md') 'AGENTS.md is not configured as an instruction'
+    Assert-Condition ($config.instructions -contains 'PROJECT_STATUS.md') 'PROJECT_STATUS.md is not configured as an instruction'
+    Assert-Condition ($config.permission.task -eq 'deny') 'Global task permission is not denied'
+    Assert-Condition ($config.permission.external_directory -eq 'deny') 'External directory permission is not denied'
+    Assert-Condition ($null -eq $config.model) 'A guessed global model was configured'
+    Assert-Condition ($null -eq $config.provider) 'A guessed provider or credential configuration was added'
+}
+
+$roles = @(
+    'orchestrator',
+    'researcher',
+    'implementer',
+    'reviewer',
+    'hardware-test-planner',
+    'senior-engineer',
+    'principal-escalation'
+)
+
+Invoke-RepositoryCheck 'agent role files and unresolved model state' {
+    foreach ($role in $roles) {
+        $text = Read-RepoText ".opencode/agents/$role.md"
+        Assert-Condition ($text.StartsWith('---')) "Missing frontmatter: $role"
+        Assert-Condition ($text -match '(?m)^description:\s*.+$') "Missing description: $role"
+        Assert-Condition ($text -match '(?m)^mode:\s*(primary|subagent)$') "Invalid mode: $role"
+        Assert-Condition ($text -match 'Model resolution status: MODEL_UNAVAILABLE') "Missing unresolved model status: $role"
+    }
+}
+
+Invoke-RepositoryCheck 'agent modes and hidden emergency role' {
+    $orchestrator = Read-RepoText '.opencode/agents/orchestrator.md'
+    $principal = Read-RepoText '.opencode/agents/principal-escalation.md'
+    Assert-Condition ($orchestrator -match '(?m)^mode: primary$') 'Orchestrator is not primary'
+    Assert-Condition ($principal -match '(?m)^mode: subagent$') 'Principal escalation is not a subagent'
+    Assert-Condition ($principal -match '(?m)^hidden: true$') 'Principal escalation is not hidden'
+}
+
+Invoke-RepositoryCheck 'one-level delegation allowlist' {
+    $orchestrator = Read-RepoText '.opencode/agents/orchestrator.md'
+    Assert-Condition ($orchestrator -match '(?m)^    "\*": deny$') 'Orchestrator task wildcard is not denied'
+    foreach ($role in @('researcher', 'implementer', 'reviewer', 'hardware-test-planner', 'senior-engineer', 'principal-escalation')) {
+        Assert-Condition ($orchestrator -match [regex]::Escape("    `"$role`": allow")) "Orchestrator cannot allow $role"
+    }
+    foreach ($role in $roles | Where-Object { $_ -ne 'orchestrator' }) {
+        $text = Read-RepoText ".opencode/agents/$role.md"
+        Assert-Condition ($text -match '(?m)^  task: deny$') "$role can invoke subagents"
+    }
+}
+
+Invoke-RepositoryCheck 'role edit boundaries' {
+    $reviewer = Read-RepoText '.opencode/agents/reviewer.md'
+    $researcher = Read-RepoText '.opencode/agents/researcher.md'
+    $implementer = Read-RepoText '.opencode/agents/implementer.md'
+    $principal = Read-RepoText '.opencode/agents/principal-escalation.md'
+    Assert-Condition ($reviewer -match '(?m)^  edit: deny$') 'Reviewer edit permission is not denied'
+    Assert-Condition ($researcher -match '(?m)^    "\*": deny$' -and $researcher -match 'docs/research/\*\*') 'Researcher edit boundary is missing'
+    Assert-Condition ($implementer -match '(?m)^    "\.opencode/\*\*": deny$' -and $implementer -match '(?m)^    "config/\*\*": deny$') 'Implementer protected-file boundary is missing'
+    Assert-Condition ($principal -match '(?m)^  edit: deny$') 'Principal escalation edit permission is not denied'
+}
+
+Invoke-RepositoryCheck 'project command files' {
+    foreach ($command in @('continue', 'status', 'hardware-result', 'review-status')) {
+        $text = Read-RepoText ".opencode/commands/$command.md"
+        Assert-Condition ($text.StartsWith('---')) "Missing command frontmatter: $command"
+        Assert-Condition ($text -match '(?m)^description:\s*.+$') "Missing command description: $command"
+        Assert-Condition ($text -match '(?m)^agent: orchestrator$') "Command is not routed to orchestrator: $command"
+    }
+    Assert-Condition ((Read-RepoText '.opencode/commands/continue.md') -match '\$ARGUMENTS') 'Continue does not accept optional context'
+    Assert-Condition ((Read-RepoText '.opencode/commands/hardware-result.md') -match 'UNKNOWN') 'Hardware result does not preserve unknown fields'
+}
+
+Invoke-RepositoryCheck 'structured task state' {
+    $task = Read-RepoText 'tasks/active/BOOTSTRAP-001.md'
+    foreach ($field in @('id:', 'title:', 'milestone:', 'status:', 'priority:', 'owner:', 'branch:', 'worktree:', 'dependencies:', 'objective:', 'acceptance_criteria:', 'in_scope:', 'out_of_scope:', 'authoritative_documents:', 'risks:', 'verification_requirements:', 'hardware_validation_requirement:', 'review_status:', 'verification_status:', 'created:', 'updated:')) {
+        Assert-Condition ($task -match [regex]::Escape($field)) "Task field missing: $field"
+    }
+    Assert-Condition ($task -match '(?m)^status: (IN_PROGRESS|VERIFICATION|DONE)$') 'Bootstrap task is not in an active verification state'
+    Assert-Condition ((Read-RepoText 'tasks/roadmap.md') -match 'TODO.*READY.*CLAIMED.*IN_PROGRESS.*IMPLEMENTED.*REVIEW.*CHANGES_REQUIRED.*VERIFICATION.*DONE') 'Task lifecycle states are incomplete'
+    Assert-Condition ((Read-RepoText 'tasks/evidence/README.md') -match 'HARDWARE-VERIFIED') 'Hardware evidence semantics are missing'
+}
+
+Invoke-RepositoryCheck 'policy and secret protections' {
+    $gitignore = Read-RepoText '.gitignore'
+    foreach ($pattern in @('.env', '*.jks', '*.keystore', 'service-account', 'token', 'secret')) {
+        Assert-Condition ($gitignore -match [regex]::Escape($pattern)) "Secret ignore pattern missing: $pattern"
+    }
+    foreach ($policy in @('docs/policies/source-and-licensing.md', 'docs/policies/dependency-governance.md', 'docs/policies/git-and-worktrees.md', 'docs/policies/verification-and-escalation.md')) {
+        Assert-Condition (Test-Path -LiteralPath (Get-RepoPath $policy) -PathType Leaf) "Policy missing: $policy"
+    }
+}
+
+Invoke-RepositoryCheck 'project-local skills and provenance' {
+    $skillDirs = @(Get-ChildItem -LiteralPath (Get-RepoPath '.opencode/skills') -Directory)
+    Assert-Condition ($skillDirs.Count -eq 25) "Expected 25 project-local skills, found $($skillDirs.Count)"
+    foreach ($dir in $skillDirs) {
+        $skillPath = Join-Path $dir.FullName 'SKILL.md'
+        Assert-Condition (Test-Path -LiteralPath $skillPath -PathType Leaf) "Missing SKILL.md: $($dir.Name)"
+        $skillText = Get-Content -LiteralPath $skillPath -Raw
+        $name = [regex]::Match($skillText, '(?m)^name:\s*(.+)$')
+        $description = [regex]::Match($skillText, '(?m)^description:\s*(.+)$')
+        Assert-Condition ($name.Success -and $name.Groups[1].Value.Trim() -eq $dir.Name) "Skill name mismatch: $($dir.Name)"
+        Assert-Condition $description.Success "Skill description missing: $($dir.Name)"
+    }
+    Assert-Condition (-not (Test-Path -LiteralPath (Get-RepoPath '.opencode/skills/AGENTS.md'))) 'Upstream AGENTS.md was copied'
+    Assert-Condition ((Read-RepoText 'docs/research/agent-skills-installation.md') -match 'c004a74784a08295d52749b04cda634125b9a581') 'Skill provenance commit is missing'
+}
+
+Invoke-RepositoryCheck 'product-neutral bootstrap scope' {
+    foreach ($path in @('package.json', 'pyproject.toml', 'Cargo.toml', 'go.mod', 'src', 'app', 'android', 'ios', 'backend', 'server')) {
+        Assert-Condition (-not (Test-Path -LiteralPath (Get-RepoPath $path))) "Application scaffold exists: $path"
+    }
+    Assert-Condition (-not (Get-ChildItem -LiteralPath $root -Recurse -File -Include '*.pem', '*.p12', '*.pfx', '*.jks', '*.keystore' -ErrorAction SilentlyContinue)) 'Credential or signing file exists'
+}
+
+$opencode = Get-Command opencode -ErrorAction SilentlyContinue
+if ($null -eq $opencode) {
+    Write-Output 'MANUAL  OpenCode CLI/model mapping :: opencode executable is not installed; run opencode models after installation and update config/model-policy.yaml.'
+    $manualModelStatus = 'MODEL_UNAVAILABLE'
+}
+else {
+    Write-Output "MANUAL  OpenCode CLI/model mapping :: executable found at $($opencode.Source); run opencode models and resolve all five approved display names."
+    $manualModelStatus = 'MODEL_RESOLUTION_REQUIRED'
+}
+
+$failed = @($results | Where-Object { $_.status -eq 'FAIL' })
+Write-Output "SUMMARY  PASS=$($results.Where({ $_.status -eq 'PASS' }).Count) FAIL=$($failed.Count) MANUAL_MODEL_STATUS=$manualModelStatus"
+
+if ($failed.Count -gt 0) {
+    exit 1
+}
+
+exit 0

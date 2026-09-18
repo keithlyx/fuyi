@@ -2,7 +2,7 @@
 id: BOOTSTRAP-001
 title: Bootstrap OpenCode multi-agent engineering environment
 milestone: DEFINE
-status: IN_PROGRESS
+status: VERIFICATION
 priority: P0
 owner: orchestrator
 branch: master
@@ -54,3 +54,5 @@ updated: 2026-09-18
 # Bootstrap Task
 
 This task owns only the engineering-environment bootstrap. It must not be marked `DONE` merely because files exist; the validator report and final repository state are required.
+
+Verification evidence: `reports/bootstrap-self-test.md` records 11 repository checks passing, zero failures, and the expected manual model-resolution action.
