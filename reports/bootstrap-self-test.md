@@ -61,3 +61,13 @@ SUMMARY  PASS=11 FAIL=0 MANUAL_MODEL_STATUS=MODEL_UNAVAILABLE
 The OpenCode CLI is not installed in the current environment, so live loading of `opencode.json`, agent discovery, command discovery, task-tool enforcement, provider access, and exact model availability cannot be executed here. The repository configuration follows the current documented OpenCode project paths and permission syntax; after OpenCode is installed, run `opencode models`, replace the five `exact_id: null` values with verified `provider/model` IDs, and rerun this validator plus a safe runtime inspection.
 
 No application source, product dependency, credential, or copied upstream root `AGENTS.md` was added.
+
+## Read-only review
+
+Fresh repository review after implementation found no functional, scope, secret, or whitespace issues after the plan EOF fix. The configured OpenCode reviewer role is present and read-only by configuration, but a live GLM reviewer invocation could not be performed because the OpenCode CLI is not installed. This remains a manual runtime action, not a silently assumed pass.
+
+## Readiness
+
+`READY FOR PROJECT PROMPT: NO`
+
+The repository bootstrap artifacts are present and deterministic repository checks pass. Before accepting a project-requirements prompt, install/configure OpenCode, run `opencode models`, resolve all five approved exact `provider/model` IDs in `config/model-policy.yaml`, apply those IDs to the role configuration, and perform a safe runtime inspection of agent, command, task-permission, and skill discovery behavior.

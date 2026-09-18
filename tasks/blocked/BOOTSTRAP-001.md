@@ -2,7 +2,7 @@
 id: BOOTSTRAP-001
 title: Bootstrap OpenCode multi-agent engineering environment
 milestone: DEFINE
-status: VERIFICATION
+status: BLOCKED
 priority: P0
 owner: orchestrator
 branch: master
@@ -44,8 +44,8 @@ verification_requirements:
   - git diff --check
   - JSON, frontmatter, skill, and secret-ignore inspection
 hardware_validation_requirement: NOT_REQUIRED
-review_status: NOT_STARTED
-verification_status: NOT_STARTED
+review_status: MANUAL_RUNTIME_REVIEW_REQUIRED
+verification_status: PASS_REPOSITORY_CHECKS
 review_cycle: 0
 created: 2026-09-18
 updated: 2026-09-18
@@ -53,6 +53,8 @@ updated: 2026-09-18
 
 # Bootstrap Task
 
-This task owns only the engineering-environment bootstrap. It must not be marked `DONE` merely because files exist; the validator report and final repository state are required.
+This task owns only the engineering-environment bootstrap. Repository artifacts and deterministic checks are complete, but the task remains `BLOCKED` until OpenCode is installed, exact approved model IDs are resolved, and safe runtime inspection is performed.
 
 Verification evidence: `reports/bootstrap-self-test.md` records 11 repository checks passing, zero failures, and the expected manual model-resolution action.
+
+Blocking condition: `opencode` is not installed and configured providers are unavailable, so exact `provider/model` identifiers and live role/command/task-permission/skill discovery cannot be validated.

@@ -353,4 +353,3 @@
 | Hardware evidence | Tasks 1, 4, 5 | Evidence README and command contract |
 | Escalation | Tasks 1, 2, 3 | Policy, model policy, role contracts |
 | Deterministic self-test | Tasks 7, 8 | Validator output and report |
-

@@ -51,7 +51,7 @@ $requiredFiles = @(
     'config/permission-matrix.yaml',
     'tasks/roadmap.md',
     'tasks/schemas/task-frontmatter.md',
-    'tasks/active/BOOTSTRAP-001.md',
+    'tasks/blocked/BOOTSTRAP-001.md',
     'tasks/evidence/README.md',
     'docs/policies/source-and-licensing.md',
     'docs/policies/dependency-governance.md',
@@ -143,11 +143,20 @@ Invoke-RepositoryCheck 'project command files' {
 }
 
 Invoke-RepositoryCheck 'structured task state' {
-    $task = Read-RepoText 'tasks/active/BOOTSTRAP-001.md'
+    $taskRelativePath = if (Test-Path -LiteralPath (Get-RepoPath 'tasks/active/BOOTSTRAP-001.md')) {
+        'tasks/active/BOOTSTRAP-001.md'
+    }
+    elseif (Test-Path -LiteralPath (Get-RepoPath 'tasks/blocked/BOOTSTRAP-001.md')) {
+        'tasks/blocked/BOOTSTRAP-001.md'
+    }
+    else {
+        throw 'No active or blocked bootstrap task record exists'
+    }
+    $task = Read-RepoText $taskRelativePath
     foreach ($field in @('id:', 'title:', 'milestone:', 'status:', 'priority:', 'owner:', 'branch:', 'worktree:', 'dependencies:', 'objective:', 'acceptance_criteria:', 'in_scope:', 'out_of_scope:', 'authoritative_documents:', 'risks:', 'verification_requirements:', 'hardware_validation_requirement:', 'review_status:', 'verification_status:', 'created:', 'updated:')) {
         Assert-Condition ($task -match [regex]::Escape($field)) "Task field missing: $field"
     }
-    Assert-Condition ($task -match '(?m)^status: (IN_PROGRESS|VERIFICATION|DONE)$') 'Bootstrap task is not in an active verification state'
+    Assert-Condition ($task -match '(?m)^status: (IN_PROGRESS|VERIFICATION|BLOCKED|DONE)$') 'Bootstrap task is not in an active verification state'
     Assert-Condition ((Read-RepoText 'tasks/roadmap.md') -match 'TODO.*READY.*CLAIMED.*IN_PROGRESS.*IMPLEMENTED.*REVIEW.*CHANGES_REQUIRED.*VERIFICATION.*DONE') 'Task lifecycle states are incomplete'
     Assert-Condition ((Read-RepoText 'tasks/evidence/README.md') -match 'HARDWARE-VERIFIED') 'Hardware evidence semantics are missing'
 }
