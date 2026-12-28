@@ -27,6 +27,7 @@ service-account*.json
 # React Native / native platform generated output
 android/local.properties
 android/.cxx/
+android/app/.cxx/
 android/.kotlin/
 ios/Pods/
 **/Pods/

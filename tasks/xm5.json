@@ -1,0 +1,374 @@
+{
+  "approval": null,
+  "tasks": [
+    {
+      "id": "FUJI-PLAN",
+      "title": "Planning review",
+      "milestone": "Discovery",
+      "status": "REVIEW",
+      "priority": "P0",
+      "owner": "orchestrator",
+      "owner_session": "xm5-planning",
+      "branch": "planning/fuji-x-m5",
+      "worktree": ".",
+      "dependencies": [],
+      "objective": "Review X-M5 evidence, workflow and decision package",
+      "acceptance_criteria": [
+        "Independent review, plan checks and owner decision recorded"
+      ],
+      "in_scope": [
+        "Planning review"
+      ],
+      "out_of_scope": [
+        "No application or hardware work"
+      ],
+      "authoritative_documents": [
+        "docs/product/prd.md"
+      ],
+      "risks": [
+        "Scope drift"
+      ],
+      "verification_requirements": [
+        "Independent review, plan checks and owner decision recorded",
+        "npm run check:plan"
+      ],
+      "hardware_validation_requirement": "NOT_REQUIRED",
+      "review_status": "BLOCKED_EXTERNAL_DISCLOSURE",
+      "verification_status": "LOCAL_CHECKS_PASS",
+      "review_cycle": 0,
+      "created": "2026-12-28",
+      "updated": "2026-12-28",
+      "evidence": ["tasks/evidence/xm5-planning.md"]
+    },
+    {
+      "id": "FUJI-BASE",
+      "title": "Vendor benchmark",
+      "milestone": "Discovery",
+      "status": "BLOCKED",
+      "priority": "P1",
+      "owner": null,
+      "owner_session": null,
+      "branch": null,
+      "worktree": null,
+      "dependencies": [
+        "FUJI-PLAN"
+      ],
+      "objective": "Measure XApp baseline with explicit physical consent",
+      "acceptance_criteria": [
+        "Return XM5-A with device tuple and fidelity result"
+      ],
+      "in_scope": [
+        "Vendor benchmark"
+      ],
+      "out_of_scope": [
+        "No experimental client"
+      ],
+      "authoritative_documents": [
+        "docs/testing/x-m5.md"
+      ],
+      "risks": [
+        "Transfer may resize"
+      ],
+      "verification_requirements": [
+        "Return XM5-A with device tuple and fidelity result",
+        "npm run check:plan"
+      ],
+      "hardware_validation_requirement": "REQUIRED",
+      "review_status": "PENDING",
+      "verification_status": "PENDING",
+      "review_cycle": 0,
+      "created": "2026-12-28",
+      "updated": "2026-12-28",
+      "evidence": []
+    },
+    {
+      "id": "FUJI-IDENTITY",
+      "title": "Foundation identity",
+      "milestone": "Discovery",
+      "status": "BLOCKED",
+      "priority": "P1",
+      "owner": null,
+      "owner_session": null,
+      "branch": null,
+      "worktree": null,
+      "dependencies": [
+        "FUJI-PLAN"
+      ],
+      "objective": "Select a private development identity and verify isolated installs",
+      "acceptance_criteria": [
+        "Build both shells and prove no old installation is overwritten"
+      ],
+      "in_scope": [
+        "Foundation identity"
+      ],
+      "out_of_scope": [
+        "No store publication or camera code"
+      ],
+      "authoritative_documents": [
+        "ARCHIVE.md"
+      ],
+      "risks": [
+        "Bundle collision"
+      ],
+      "verification_requirements": [
+        "Build both shells and prove no old installation is overwritten",
+        "npm run check:plan"
+      ],
+      "hardware_validation_requirement": "NOT_REQUIRED",
+      "review_status": "PENDING",
+      "verification_status": "PENDING",
+      "review_cycle": 0,
+      "created": "2026-12-28",
+      "updated": "2026-12-28",
+      "evidence": []
+    },
+    {
+      "id": "FUJI-ROUTE",
+      "title": "Direct route decision",
+      "milestone": "Discovery",
+      "status": "BLOCKED",
+      "priority": "P1",
+      "owner": null,
+      "owner_session": null,
+      "branch": null,
+      "worktree": null,
+      "dependencies": [
+        "FUJI-PLAN"
+      ],
+      "objective": "Check supported read-only interfaces, licences and platform fit",
+      "acceptance_criteria": [
+        "Cite a permitted path and human decision or record no-go"
+      ],
+      "in_scope": [
+        "Direct route decision"
+      ],
+      "out_of_scope": [
+        "No SDK acceptance, code or device access"
+      ],
+      "authoritative_documents": [
+        "docs/research/x-m5.md"
+      ],
+      "risks": [
+        "No accessible interface"
+      ],
+      "verification_requirements": [
+        "Cite a permitted path and human decision or record no-go",
+        "npm run check:plan"
+      ],
+      "hardware_validation_requirement": "NOT_REQUIRED",
+      "review_status": "PENDING",
+      "verification_status": "PENDING",
+      "review_cycle": 0,
+      "created": "2026-12-28",
+      "updated": "2026-12-28",
+      "evidence": []
+    },
+    {
+      "id": "FUJI-DIRECT",
+      "title": "Direct feasibility only",
+      "milestone": "Discovery",
+      "status": "BLOCKED",
+      "priority": "P1",
+      "owner": null,
+      "owner_session": null,
+      "branch": null,
+      "worktree": null,
+      "dependencies": [
+        "FUJI-BASE",
+        "FUJI-ROUTE",
+        "FUJI-IDENTITY"
+      ],
+      "objective": "Prove one direct JPEG read on an authorized test build",
+      "acceptance_criteria": [
+        "Return XM5-C with exact device tuple and comparison"
+      ],
+      "in_scope": [
+        "Direct feasibility only"
+      ],
+      "out_of_scope": [
+        "No writes, SDK, production integration or secrets"
+      ],
+      "authoritative_documents": [
+        "docs/testing/x-m5.md"
+      ],
+      "risks": [
+        "Firmware variance"
+      ],
+      "verification_requirements": [
+        "Return XM5-C with exact device tuple and comparison",
+        "npm run check:plan"
+      ],
+      "hardware_validation_requirement": "REQUIRED",
+      "review_status": "PENDING",
+      "verification_status": "PENDING",
+      "review_cycle": 0,
+      "created": "2026-12-28",
+      "updated": "2026-12-28",
+      "evidence": []
+    },
+    {
+      "id": "FUJI-RECIPE",
+      "title": "Local recipe revisions",
+      "milestone": "Notebook",
+      "status": "BLOCKED",
+      "priority": "P1",
+      "owner": null,
+      "owner_session": null,
+      "branch": null,
+      "worktree": null,
+      "dependencies": [
+        "FUJI-IDENTITY"
+      ],
+      "objective": "Implement manual versioned recipes and dial guidance",
+      "acceptance_criteria": [
+        "Offline create, edit and restart preserve prior revisions"
+      ],
+      "in_scope": [
+        "Local recipe revisions"
+      ],
+      "out_of_scope": [
+        "No camera writes or third-party catalogue"
+      ],
+      "authoritative_documents": [
+        "docs/product/prd.md"
+      ],
+      "risks": [
+        "Dial override"
+      ],
+      "verification_requirements": [
+        "Offline create, edit and restart preserve prior revisions",
+        "npm run check:plan"
+      ],
+      "hardware_validation_requirement": "NOT_REQUIRED",
+      "review_status": "PENDING",
+      "verification_status": "PENDING",
+      "review_cycle": 0,
+      "created": "2026-12-28",
+      "updated": "2026-12-28",
+      "evidence": []
+    },
+    {
+      "id": "FUJI-IMPORT",
+      "title": "Picker and journal",
+      "milestone": "Notebook",
+      "status": "BLOCKED",
+      "priority": "P1",
+      "owner": null,
+      "owner_session": null,
+      "branch": null,
+      "worktree": null,
+      "dependencies": [
+        "FUJI-RECIPE"
+      ],
+      "objective": "Stage one selected JPEG and link a revision",
+      "acceptance_criteria": [
+        "Pass XM5-B plus cancellation, duplicate and crash tests on both OSes"
+      ],
+      "in_scope": [
+        "Picker and journal"
+      ],
+      "out_of_scope": [
+        "No network or direct camera session"
+      ],
+      "authoritative_documents": [
+        "docs/architecture/overview.md"
+      ],
+      "risks": [
+        "Partial files"
+      ],
+      "verification_requirements": [
+        "Pass XM5-B plus cancellation, duplicate and crash tests on both OSes",
+        "npm run check:plan"
+      ],
+      "hardware_validation_requirement": "REQUIRED",
+      "review_status": "PENDING",
+      "verification_status": "PENDING",
+      "review_cycle": 0,
+      "created": "2026-12-28",
+      "updated": "2026-12-28",
+      "evidence": []
+    },
+    {
+      "id": "FUJI-ALPHA",
+      "title": "Notebook acceptance",
+      "milestone": "Notebook",
+      "status": "BLOCKED",
+      "priority": "P1",
+      "owner": null,
+      "owner_session": null,
+      "branch": null,
+      "worktree": null,
+      "dependencies": [
+        "FUJI-IMPORT"
+      ],
+      "objective": "Validate accessible offline journeys and recovery",
+      "acceptance_criteria": [
+        "Record timed walkthrough, ten retries, deletion and privacy checks"
+      ],
+      "in_scope": [
+        "Notebook acceptance"
+      ],
+      "out_of_scope": [
+        "No direct feature promise or publishing"
+      ],
+      "authoritative_documents": [
+        "docs/product/prd.md"
+      ],
+      "risks": [
+        "Unclear differentiation"
+      ],
+      "verification_requirements": [
+        "Record timed walkthrough, ten retries, deletion and privacy checks",
+        "npm run check:plan"
+      ],
+      "hardware_validation_requirement": "REQUIRED",
+      "review_status": "PENDING",
+      "verification_status": "PENDING",
+      "review_cycle": 0,
+      "created": "2026-12-28",
+      "updated": "2026-12-28",
+      "evidence": []
+    },
+    {
+      "id": "FUJI-RELEASE",
+      "title": "Release preparation",
+      "milestone": "Notebook",
+      "status": "BLOCKED",
+      "priority": "P1",
+      "owner": null,
+      "owner_session": null,
+      "branch": null,
+      "worktree": null,
+      "dependencies": [
+        "FUJI-ALPHA"
+      ],
+      "objective": "Prepare rollout and rollback for local-only scope",
+      "acceptance_criteria": [
+        "Review migration, privacy, accessibility, dependency audit and signing plan"
+      ],
+      "in_scope": [
+        "Release preparation"
+      ],
+      "out_of_scope": [
+        "No signing or deployment"
+      ],
+      "authoritative_documents": [
+        "docs/risk-register.md"
+      ],
+      "risks": [
+        "Data loss"
+      ],
+      "verification_requirements": [
+        "Review migration, privacy, accessibility, dependency audit and signing plan",
+        "npm run check:plan"
+      ],
+      "hardware_validation_requirement": "NOT_REQUIRED",
+      "review_status": "PENDING",
+      "verification_status": "PENDING",
+      "review_cycle": 0,
+      "created": "2026-12-28",
+      "updated": "2026-12-28",
+      "evidence": []
+    }
+  ]
+}

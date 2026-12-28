@@ -3,6 +3,8 @@ description: Read-only summary of current phase, tasks, risks, model availabilit
 agent: orchestrator
 ---
 
+Include tasks/xm5.json and its approval field in the read-only summary.
+
 Read `PROJECT_STATUS.md`, `tasks/roadmap.md`, active task records, blocked task records, and recent completed records only as needed. Summarize:
 
 - current milestone and phase;

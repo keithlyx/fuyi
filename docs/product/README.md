@@ -1,14 +1,3 @@
-# Product Documentation
+# X-M5 planning package
 
-This directory is the authoritative home for product-owner requirements,
-product decisions, personas, user journeys, release scope, and product
-acceptance criteria.
-
-Current planning artifacts:
-
-- `prd.md` — product objective, users, requirements, non-functional criteria,
-  measurement, and open product questions;
-- `user-journeys.md` — primary user journeys and observable acceptance;
-- `release-scope.md` — proposed Alpha/Beta/1.0/1.x boundaries.
-
-These documents are proposed until the product-owner review gate is complete.
+Start with [the proposed product and release decision](prd.md), then [research](../research/x-m5.md), [capabilities](../research/capability-matrix.md), [architecture](../architecture/overview.md), [risks](../risk-register.md), [test cards](../testing/x-m5.md) and [work order](../../tasks/roadmap.md). All are planning proposals.

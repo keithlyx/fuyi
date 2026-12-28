@@ -17,8 +17,8 @@
     "test:ci": "jest --ci --coverage",
     "deps:audit": "npm audit --audit-level=high",
     "secrets:check": "node scripts/check-secrets.mjs",
-    "spike:stamp": "node scripts/stamp-spike-build.mjs",
-    "verify": "npm run format:check && npm run lint && npm run typecheck && npm run test && npm run secrets:check"
+    "check:plan": "node scripts/check-plan.mjs",
+    "verify": "npm run check:plan && npm run format:check && npm run lint && npm run typecheck && npm run test && npm run secrets:check"
   },
   "dependencies": {
     "react": "19.2.3",

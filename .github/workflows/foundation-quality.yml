@@ -32,6 +32,9 @@ jobs:
       - name: Install dependencies (reproducible)
         run: npm ci
 
+      - name: Validate planning and evidence boundaries
+        run: npm run check:plan
+
       - name: Format check
         run: npm run format:check
 

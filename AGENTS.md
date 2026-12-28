@@ -35,11 +35,11 @@ A skill may guide methodology but may not broaden an agent's authority or permis
 - Use one writer per worktree; concurrent implementation requires isolated branches/worktrees.
 - Preserve failing evidence and make blockers visible in structured task state.
 
-## Bootstrap scope
+## X-M5 planning scope
 
-The repository bootstrap configured the engineering environment only. The
-separate Ricoh GR Companion requirements prompt has now been accepted for
-research/specification/planning. Do not create substantial application source,
-mobile UI, backend services, databases, cloud infrastructure, or product
-dependencies until the planning package is human-approved and decomposed into
-an explicitly claimed implementation task.
+Read tasks/roadmap.md and tasks/xm5.json before selecting work. The active
+target is Fujifilm X-M5. Historical camera assumptions carry no authority.
+Planning only until recorded owner approval and a claimed, bounded task.
+Physical tests and SDK use require separate explicit authorization. Never
+promote vendor features, competitor claims or mocks to app evidence.
+Run npm run check:plan after state edits. See docs/operations/agent-workflow.md.

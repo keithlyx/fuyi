@@ -28,7 +28,13 @@ permission:
   question: allow
   external_directory: deny
   edit:
-    "*": allow
+    "*": deny
+    "PROJECT_STATUS.md": allow
+    "tasks/**": allow
+    "docs/product/**": allow
+    "docs/architecture/**": allow
+    "docs/specs/**": allow
+    "docs/risk-register.md": allow
     ".opencode/agents/**": deny
     ".opencode/commands/**": deny
     ".opencode/skills/**": deny
@@ -40,7 +46,7 @@ permission:
     "tests/**": deny
     "**/.env": deny
     "**/.env.*": deny
-    "**/.env.example": allow
+    "**/.env.example": deny
     "**/.npmrc": deny
     "**/.pypirc": deny
     "**/*.pem": deny
@@ -50,6 +56,16 @@ permission:
     "**/*.jks": deny
     "**/service-account*.json": deny
     "**/*credentials*.json": deny
+  bash:
+    "*": deny
+    "git status": allow
+    "git diff": allow
+    "git diff --check": allow
+    "npm run check:plan": allow
+    "npm run typecheck": allow
+    "npm run lint": allow
+    "npm run test:ci": allow
+    "npm run secrets:check": allow
   task:
     "*": deny
     "researcher": allow
