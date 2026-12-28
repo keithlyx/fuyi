@@ -1,0 +1,88 @@
+name: foundation-quality
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+
+# The foundation uses one package manager (npm) and one lockfile. CI restores
+# with `npm ci` and runs exactly the commands documented in
+# docs/architecture/foundation-dependency-decisions.md.
+
+permissions:
+  contents: read
+
+env:
+  CI: true
+
+jobs:
+  quality:
+    name: Format, lint, typecheck, test, secrets, audit
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+
+      - name: Install dependencies (reproducible)
+        run: npm ci
+
+      - name: Format check
+        run: npm run format:check
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Unit and integration tests
+        run: npm run test:ci
+
+      - name: Secret check
+        run: npm run secrets:check
+
+      - name: Dependency audit
+        run: npm run deps:audit
+
+  # The debug Android build is separated from the quality job because it needs
+  # the Android SDK, NDK, and build tools. GitHub-hosted Ubuntu runners provide
+  # the SDK; the job installs the exact SDK packages the RN 0.87.1 template
+  # declares. CI execution has not been observed from the Windows foundation
+  # environment, so this job is configuration only until a first CI run passes.
+  android-build:
+    name: Android debug build
+    runs-on: ubuntu-latest
+    needs: quality
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Install dependencies (reproducible)
+        run: npm ci
+
+      - name: Install required Android SDK packages
+        run: |
+          SDKMANAGER="${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager"
+          yes | "${SDKMANAGER}" --licenses > /dev/null || true
+          "${SDKMANAGER}" "platforms;android-37" "build-tools;37.0.0" "ndk;27.1.12297006" "platform-tools"
+
+      - name: Android debug build
+        run: npm run android:build

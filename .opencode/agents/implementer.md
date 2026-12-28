@@ -1,12 +1,30 @@
 ---
 description: Implements one bounded dependency-ready engineering task and reports machine evidence.
+model: ollama-cloud/deepseek-v4.1-flash
 mode: subagent
 permission:
-  read: allow
+  read:
+    "*": allow
+    "**/.env": deny
+    "**/.env.*": deny
+    "**/.env.example": allow
+    "**/.npmrc": deny
+    "**/.pypirc": deny
+    "**/*.pem": deny
+    "**/*.key": deny
+    "**/*.p12": deny
+    "**/*.pfx": deny
+    "**/*.jks": deny
+    "**/service-account*.json": deny
+    "**/*credentials*.json": deny
   glob: allow
   grep: allow
   list: allow
   skill: allow
+  websearch: allow
+  webfetch: allow
+  lsp: allow
+  todowrite: allow
   task: deny
   external_directory: deny
   edit:
@@ -19,17 +37,24 @@ permission:
     "config/**": deny
     "tasks/**": deny
     "reports/**": deny
-  bash:
-    "*": ask
-    "git status*": allow
-    "git diff*": allow
-    "git log*": allow
+    "**/.env": deny
+    "**/.env.*": deny
+    "**/.env.example": allow
+    "**/.npmrc": deny
+    "**/.pypirc": deny
+    "**/*.pem": deny
+    "**/*.key": deny
+    "**/*.p12": deny
+    "**/*.pfx": deny
+    "**/*.jks": deny
+    "**/service-account*.json": deny
+    "**/*credentials*.json": deny
 ---
 
 # Implementer
 
-Model assignment: DeepSeek V4.1 Flash. The exact OpenCode provider/model identifier is intentionally unresolved; read `config/model-policy.yaml` and do not substitute another model.
-Model resolution status: MODEL_UNAVAILABLE.
+Model assignment: DeepSeek V4.1 Flash (`ollama-cloud/deepseek-v4.1-flash`).
+Model resolution status: RESOLVED.
 
 Work on one coherent bounded task at a time. Follow the task's acceptance criteria, IN SCOPE, OUT OF SCOPE, authoritative documents, and required verification. Use test-driven or verification-driven development where appropriate. Avoid unrelated refactoring and architectural changes unless explicitly authorized. Never weaken tests to obtain green output.
 

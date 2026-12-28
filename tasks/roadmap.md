@@ -19,6 +19,9 @@
 ## Directory conventions
 
 - `tasks/active/` contains current claimed, in-progress, review, verification, and blocked-in-place work.
+- `tasks/planned/` contains dependency-ordered future task records. Planned
+  implementation tasks remain `BLOCKED` or `TODO` until their dependencies and
+  human gates are satisfied; no planned task is implicitly ready.
 - `tasks/blocked/` contains task records moved out of the active flow because a blocker needs separate attention.
 - `tasks/completed/` archives finished task records; agents do not load the full archive by default.
 - `tasks/escalations/` contains Sol and Astra escalation records.
@@ -27,4 +30,4 @@
 
 ## Dependency order
 
-Future work follows the project lifecycle `DEFINE → RESEARCH → SPECIFY → PLAN → IMPLEMENT → REVIEW → VERIFY → INTEGRATE → SHIP PREPARATION`. Large systems are decomposed into subsystem-sized specs and task plans rather than one mega-spec.
+Future work follows the project lifecycle `DEFINE → RESEARCH → SPECIFY → PLAN → IMPLEMENT → REVIEW → VERIFY → INTEGRATE → SHIP PREPARATION`. Large systems are decomposed into subsystem-sized specs and task plans rather than one mega-spec. `/continue` reads `tasks/planned/` when selecting the next dependency-ready task.

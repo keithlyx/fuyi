@@ -74,8 +74,16 @@ Invoke-RepositoryCheck 'OpenCode JSON configuration' {
     Assert-Condition ($config.'$schema' -eq 'https://opencode.ai/config.json') 'OpenCode schema URL is incorrect'
     Assert-Condition ($config.instructions -contains 'AGENTS.md') 'AGENTS.md is not configured as an instruction'
     Assert-Condition ($config.instructions -contains 'PROJECT_STATUS.md') 'PROJECT_STATUS.md is not configured as an instruction'
+    Assert-Condition ($config.default_agent -eq 'orchestrator') 'Orchestrator is not the default agent'
+    Assert-Condition ($config.subagent_depth -eq 1) 'Subagent depth is not explicitly limited to one'
     Assert-Condition ($config.permission.task -eq 'deny') 'Global task permission is not denied'
     Assert-Condition ($config.permission.external_directory -eq 'deny') 'External directory permission is not denied'
+    Assert-Condition ($config.permission.edit.'*' -eq 'allow') 'Routine edit permission is not allowed by default'
+    Assert-Condition ($config.permission.bash.'*' -eq 'allow') 'Routine bash permission is not allowed by default'
+    Assert-Condition ($config.permission.bash.'git push*' -eq 'ask') 'Git push is not human-gated'
+    Assert-Condition ($config.permission.bash.'npm publish*' -eq 'deny') 'Package publishing is not denied'
+    Assert-Condition ($config.permission.webfetch -eq 'allow') 'Web fetching is not allowed without approval'
+    Assert-Condition ($config.permission.websearch -eq 'allow') 'Web searching is not allowed without approval'
     Assert-Condition ($null -eq $config.model) 'A guessed global model was configured'
     Assert-Condition ($null -eq $config.provider) 'A guessed provider or credential configuration was added'
 }
@@ -90,13 +98,28 @@ $roles = @(
     'principal-escalation'
 )
 
-Invoke-RepositoryCheck 'agent role files and unresolved model state' {
+$expectedModels = @{
+    'orchestrator' = 'openai/gpt-5.6-luna'
+    'researcher' = 'ollama-cloud/deepseek-v4.1-flash'
+    'implementer' = 'ollama-cloud/deepseek-v4.1-flash'
+    'reviewer' = 'ollama-cloud/glm-5.3-flash'
+    'hardware-test-planner' = 'openai/gpt-5.6-luna'
+    'senior-engineer' = 'openai/gpt-5.6-sol'
+    'principal-escalation' = 'openai/gpt-6-astra'
+}
+
+Invoke-RepositoryCheck 'agent role files and resolved model state' {
+    $policy = Read-RepoText 'config/model-policy.yaml'
+    Assert-Condition ($policy -match '(?m)^status:\s*RESOLVED$') 'Model policy is not resolved'
     foreach ($role in $roles) {
         $text = Read-RepoText ".opencode/agents/$role.md"
         Assert-Condition ($text.StartsWith('---')) "Missing frontmatter: $role"
         Assert-Condition ($text -match '(?m)^description:\s*.+$') "Missing description: $role"
         Assert-Condition ($text -match '(?m)^mode:\s*(primary|subagent)$') "Invalid mode: $role"
-        Assert-Condition ($text -match 'Model resolution status: MODEL_UNAVAILABLE') "Missing unresolved model status: $role"
+        $model = $expectedModels[$role]
+        Assert-Condition ($text -match [regex]::Escape("model: $model")) "Incorrect model binding: $role"
+        Assert-Condition ($text -match 'Model resolution status: RESOLVED') "Missing resolved model status: $role"
+        Assert-Condition ($policy -match [regex]::Escape("exact_id: $model")) "Model policy mapping is missing: $role"
     }
 }
 
@@ -125,10 +148,17 @@ Invoke-RepositoryCheck 'role edit boundaries' {
     $researcher = Read-RepoText '.opencode/agents/researcher.md'
     $implementer = Read-RepoText '.opencode/agents/implementer.md'
     $principal = Read-RepoText '.opencode/agents/principal-escalation.md'
+    $senior = Read-RepoText '.opencode/agents/senior-engineer.md'
     Assert-Condition ($reviewer -match '(?m)^  edit: deny$') 'Reviewer edit permission is not denied'
     Assert-Condition ($researcher -match '(?m)^    "\*": deny$' -and $researcher -match 'docs/research/\*\*') 'Researcher edit boundary is missing'
     Assert-Condition ($implementer -match '(?m)^    "\.opencode/\*\*": deny$' -and $implementer -match '(?m)^    "config/\*\*": deny$') 'Implementer protected-file boundary is missing'
     Assert-Condition ($principal -match '(?m)^  edit: deny$') 'Principal escalation edit permission is not denied'
+    Assert-Condition ($reviewer -match '(?m)^    "\*": deny$') 'Reviewer shell wildcard is not denied'
+    Assert-Condition ($senior -match '(?m)^    "\*": deny$') 'Senior shell wildcard is not denied'
+    foreach ($role in @('orchestrator', 'implementer', 'reviewer', 'senior-engineer')) {
+        $text = Read-RepoText ".opencode/agents/$role.md"
+        Assert-Condition ($text -notmatch '(?m)^  bash:\s*ask$') "Routine bash remains approval-gated: $role"
+    }
 }
 
 Invoke-RepositoryCheck 'project command files' {
@@ -187,21 +217,27 @@ Invoke-RepositoryCheck 'project-local skills and provenance' {
     Assert-Condition ((Read-RepoText 'docs/research/agent-skills-installation.md') -match 'c004a74784a08295d52749b04cda634125b9a581') 'Skill provenance commit is missing'
 }
 
-Invoke-RepositoryCheck 'product-neutral bootstrap scope' {
-    foreach ($path in @('package.json', 'pyproject.toml', 'Cargo.toml', 'go.mod', 'src', 'app', 'android', 'ios', 'backend', 'server')) {
-        Assert-Condition (-not (Test-Path -LiteralPath (Get-RepoPath $path))) "Application scaffold exists: $path"
+Invoke-RepositoryCheck 'approved foundation scaffold and signing hygiene' {
+    foreach ($path in @('package.json', 'android', 'ios')) {
+        Assert-Condition (Test-Path -LiteralPath (Get-RepoPath $path)) "Approved foundation scaffold is missing: $path"
     }
-    Assert-Condition (-not (Get-ChildItem -LiteralPath $root -Recurse -File -Include '*.pem', '*.p12', '*.pfx', '*.jks', '*.keystore' -ErrorAction SilentlyContinue)) 'Credential or signing file exists'
+    $credentialExtensions = @('.pem', '.p12', '.pfx', '.jks', '.keystore')
+    $approvedTemplateSigningPath = [System.IO.Path]::GetFullPath((Get-RepoPath 'android/app/debug.keystore'))
+    $credentialFiles = @(Get-ChildItem -LiteralPath $root -Recurse -File -Force -ErrorAction SilentlyContinue | Where-Object {
+        ($credentialExtensions -contains $_.Extension.ToLowerInvariant()) -and
+        ([System.IO.Path]::GetFullPath($_.FullName) -ne $approvedTemplateSigningPath)
+    })
+    Assert-Condition ($credentialFiles.Count -eq 0) 'Credential or signing file exists'
 }
 
 $opencode = Get-Command opencode -ErrorAction SilentlyContinue
 if ($null -eq $opencode) {
-    Write-Output 'MANUAL  OpenCode CLI/model mapping :: opencode executable is not installed; run opencode models after installation and update config/model-policy.yaml.'
+    Write-Output 'MANUAL  OpenCode runtime inspection :: opencode executable is not installed; run opencode agent list and opencode debug agent after installation.'
     $manualModelStatus = 'MODEL_UNAVAILABLE'
 }
 else {
-    Write-Output "MANUAL  OpenCode CLI/model mapping :: executable found at $($opencode.Source); run opencode models and resolve all five approved display names."
-    $manualModelStatus = 'MODEL_RESOLUTION_REQUIRED'
+    Write-Output "MANUAL  OpenCode runtime inspection :: executable found at $($opencode.Source); verify agent discovery and effective model bindings with opencode debug agent."
+    $manualModelStatus = 'RUNTIME_INSPECTION_REQUIRED'
 }
 
 $failed = @($results | Where-Object { $_.status -eq 'FAIL' })

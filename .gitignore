@@ -13,10 +13,31 @@ service-account*.json
 *token*
 *secret*
 
+# Narrow exceptions for versioned foundation secret-scanning code and policy.
+# These are names, not credential material, and must remain tracked even though
+# the broad patterns above would otherwise hide them.
+!scripts/check-secrets.mjs
+!docs/policies/secrets.md
+
 # Local OpenCode state and caches
 .opencode/.cache/
 .opencode/*.local.*
 .opencode/local/
+
+# React Native / native platform generated output
+android/local.properties
+android/.cxx/
+android/.kotlin/
+ios/Pods/
+**/Pods/
+**/.xcode.env.local
+**/DerivedData/
+*.jsbundle
+*.iml
+
+# Ruby dependency output (Gemfile / CocoaPods)
+.bundle/
+vendor/bundle/
 
 # Build and dependency output
 node_modules/
@@ -26,6 +47,7 @@ coverage/
 .gradle/
 .idea/
 .vscode/
+.metro-health-check*
 
 # OS/editor noise
 .DS_Store

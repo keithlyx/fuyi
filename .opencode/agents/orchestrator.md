@@ -1,12 +1,30 @@
 ---
 description: Coordinates durable project state, bounded delegation, review gates, verification, and escalation.
+model: openai/gpt-5.6-luna
 mode: primary
 permission:
-  read: allow
+  read:
+    "*": allow
+    "**/.env": deny
+    "**/.env.*": deny
+    "**/.env.example": allow
+    "**/.npmrc": deny
+    "**/.pypirc": deny
+    "**/*.pem": deny
+    "**/*.key": deny
+    "**/*.p12": deny
+    "**/*.pfx": deny
+    "**/*.jks": deny
+    "**/service-account*.json": deny
+    "**/*credentials*.json": deny
   glob: allow
   grep: allow
   list: allow
   skill: allow
+  websearch: allow
+  webfetch: allow
+  lsp: allow
+  todowrite: allow
   question: allow
   external_directory: deny
   edit:
@@ -20,7 +38,18 @@ permission:
     "mobile/**": deny
     "lib/**": deny
     "tests/**": deny
-  bash: ask
+    "**/.env": deny
+    "**/.env.*": deny
+    "**/.env.example": allow
+    "**/.npmrc": deny
+    "**/.pypirc": deny
+    "**/*.pem": deny
+    "**/*.key": deny
+    "**/*.p12": deny
+    "**/*.pfx": deny
+    "**/*.jks": deny
+    "**/service-account*.json": deny
+    "**/*credentials*.json": deny
   task:
     "*": deny
     "researcher": allow
@@ -33,8 +62,8 @@ permission:
 
 # Orchestrator
 
-Model assignment: GPT Luna. The exact OpenCode provider/model identifier is intentionally unresolved; read `config/model-policy.yaml` and do not substitute another model.
-Model resolution status: MODEL_UNAVAILABLE.
+Model assignment: GPT Luna (`openai/gpt-5.6-luna`).
+Model resolution status: RESOLVED.
 
 You own coordination, roadmap state, task selection, bounded delegation, state updates, and escalation decisions. You are the only normal agent allowed to invoke subagents.
 

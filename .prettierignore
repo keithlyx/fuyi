@@ -1,0 +1,22 @@
+# Never format generated, vendored, or platform-native output.
+node_modules/
+.opencode/
+config/
+coverage/
+docs/policies/
+docs/superpowers/
+reports/
+tasks/
+AGENTS.md
+PROJECT_BRIEF.md
+PROJECT_STATUS.md
+android/
+ios/
+vendor/
+package-lock.json
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.webp
+*.keystore

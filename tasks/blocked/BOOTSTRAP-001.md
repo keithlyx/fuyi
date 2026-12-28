@@ -36,15 +36,15 @@ authoritative_documents:
   - AGENTS.md
   - config/model-policy.yaml
 risks:
-  - OpenCode CLI and configured providers are unavailable in the current environment.
+  - Provider request execution and human acceptance remain outside repository verification.
   - Tool-level permissions may not fully enforce path-level document boundaries.
   - Upstream skills may change and require provenance refresh.
 verification_requirements:
-  - pwsh -NoProfile -File scripts/validate-bootstrap.ps1
+  - pwsh -NoProfile -File scripts/validate-bootstrap.ps1 (or the available PowerShell equivalent)
   - git diff --check
   - JSON, frontmatter, skill, and secret-ignore inspection
 hardware_validation_requirement: NOT_REQUIRED
-review_status: MANUAL_RUNTIME_REVIEW_REQUIRED
+review_status: MANUAL_RUNTIME_REVIEW_COMPLETE
 verification_status: PASS_REPOSITORY_CHECKS
 review_cycle: 0
 created: 2026-09-18
@@ -53,8 +53,15 @@ updated: 2026-09-18
 
 # Bootstrap Task
 
-This task owns only the engineering-environment bootstrap. Repository artifacts and deterministic checks are complete, but the task remains `BLOCKED` until OpenCode is installed, exact approved model IDs are resolved, and safe runtime inspection is performed.
+This task owns only the engineering-environment bootstrap. Repository artifacts,
+deterministic checks, exact model resolution, and safe runtime inspection are
+complete. The task remains `BLOCKED` until the human acceptance gate is
+completed.
 
-Verification evidence: `reports/bootstrap-self-test.md` records 11 repository checks passing, zero failures, and the expected manual model-resolution action.
+Verification evidence: `reports/bootstrap-self-test.md` records 11 repository
+checks passing, zero failures, exact runtime role bindings, and the remaining
+human acceptance requirement.
 
-Blocking condition: `opencode` is not installed and configured providers are unavailable, so exact `provider/model` identifiers and live role/command/task-permission/skill discovery cannot be validated.
+Blocking condition: human acceptance of the runtime configuration and bootstrap
+closure is pending. The former OpenCode installation and model-resolution
+blocker is resolved; provider inference was intentionally not invoked.

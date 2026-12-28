@@ -1,33 +1,33 @@
 version: 1
-status: MODEL_UNAVAILABLE
+status: RESOLVED
 resolution_command: opencode models
-resolution_note: Exact provider/model identifiers must be read from the configured OpenCode installation; display names are not valid model IDs.
+resolution_note: Resolved from OpenCode 1.18.31 `opencode models` on 2026-09-18; approved standard IDs were selected. Re-run the command when the provider catalog changes.
 
 approved_models:
   - display_name: GPT Luna
     role: orchestrator
-    exact_id: null
-    resolution_status: MODEL_UNAVAILABLE
+    exact_id: openai/gpt-5.6-luna
+    resolution_status: RESOLVED
     usage: primary orchestration and hardware-test planning
   - display_name: DeepSeek V4.1 Flash
     role: researcher-and-implementer
-    exact_id: null
-    resolution_status: MODEL_UNAVAILABLE
+    exact_id: ollama-cloud/deepseek-v4.1-flash
+    resolution_status: RESOLVED
     usage: normal research and bounded implementation
   - display_name: GLM 5.3 Flash
     role: reviewer
-    exact_id: null
-    resolution_status: MODEL_UNAVAILABLE
+    exact_id: ollama-cloud/glm-5.3-flash
+    resolution_status: RESOLVED
     usage: independent read-only review
   - display_name: GPT Sol
     role: senior-engineer
-    exact_id: null
-    resolution_status: MODEL_UNAVAILABLE
+    exact_id: openai/gpt-5.6-sol
+    resolution_status: RESOLVED
     usage: rare genuine-difficulty escalation only
   - display_name: GPT Astra
     role: principal-escalation
-    exact_id: null
-    resolution_status: MODEL_UNAVAILABLE
+    exact_id: openai/gpt-6-astra
+    resolution_status: RESOLVED
     usage: emergency-only architecture, security, or release blocker after Sol analysis
 
 preference_order:

@@ -37,4 +37,9 @@ A skill may guide methodology but may not broaden an agent's authority or permis
 
 ## Bootstrap scope
 
-This phase configures the engineering environment only. Do not create application source, mobile UI, backend services, databases, cloud infrastructure, or product dependencies until a separate project-requirements prompt has been accepted and decomposed.
+The repository bootstrap configured the engineering environment only. The
+separate Ricoh GR Companion requirements prompt has now been accepted for
+research/specification/planning. Do not create substantial application source,
+mobile UI, backend services, databases, cloud infrastructure, or product
+dependencies until the planning package is human-approved and decomposed into
+an explicitly claimed implementation task.
