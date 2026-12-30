@@ -1,0 +1,8 @@
+{
+  "task": "FUJI-DISCOVERY-PROTOTYPE",
+  "decision": "APPROVED",
+  "owner": "user",
+  "date": "2026-12-30",
+  "scope": "Recipe discovery and photo sharing pivot, clickable browser prototype only",
+  "message": "yes proceed, pivot to recipe discovery and photo sharing. use luna and sol as needed and build a clickable prototype for importing a TikTok or YouTube link, the screenshot fallback, and sharing a photo with its recipe card."
+}

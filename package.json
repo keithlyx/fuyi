@@ -18,7 +18,8 @@
     "deps:audit": "npm audit --audit-level=high",
     "secrets:check": "node scripts/check-secrets.mjs",
     "check:plan": "node scripts/check-plan.mjs",
-    "verify": "npm run check:plan && npm run format:check && npm run lint && npm run typecheck && npm run test && npm run secrets:check"
+    "check:architecture": "node scripts/check-architecture.mjs",
+    "verify": "npm run check:plan && npm run check:architecture && npm run format:check && npm run lint && npm run typecheck && npm run test && npm run secrets:check"
   },
   "dependencies": {
     "react": "19.2.3",

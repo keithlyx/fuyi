@@ -1,0 +1,9 @@
+{
+  "task": "FUJI-DIRECTIONS",
+  "kind": "independent-review",
+  "date": "2026-12-30",
+  "reviewer": "01a2c740-fb3d-7260-a97f-01541464f3e9",
+  "outcome": "PASS",
+  "initial": "Changes required for demo labels, ambiguity of setting differences, save reach and missing sourced rationale.",
+  "recheck": "Read-only review confirmed visible demo labels, specific comparison title, Save near the title and linked rationale with tradeoffs."
+}

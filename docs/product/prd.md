@@ -1,24 +1,17 @@
-# X-M5 companion · owner review
+# X-M5 companion · proposed Android alpha
 
-## Decision requested
+## The next shoot
 
-Proposed first release: a private field notebook that pairs an exact version of your recipe with a photo you choose. Keep direct import as a parallel feasibility question. If replacing XApp is mandatory, make the direct test the first investment and defer notebook implementation until the result. No product implementation is approved.
+An X-M5 owner who changes a recipe between walks wants to repeat the better result. Starting from a lighting condition or recipe, retrieve two personal examples, see which recorded settings differ, and choose the revision to reuse. The [business case](business.md) defines the validation gate.
 
-## One walk, one photo
+1. Save a named recipe offline. Record simulation, white balance, shift and optional settings manually. Preserve unknown values. Editing creates an immutable revision. Allow corrections to attribution without rewriting prior settings.
+2. Select a JPEG in the system picker. Confirm the revision used or leave it unassigned. Optionally add light and a short observation. Save a reference and metadata only. An existing photo plus revision pair opens the existing entry. Never silently match by name or timestamp.
+3. Filter by light, select two examples and show the field changes alongside them. For example, an owner might prefer revision two in open shade. Show unknown settings explicitly and warn that lighting or exposure can differ. Never infer causality or automatic camera state.
+4. Mark the preferred revision for that light and reopen its manual checklist offline. Remind users of the X-M5 simulation dial C when relying on menu choices. No camera write. Support screen readers, text scaling and non-colour change markers.
+5. If access disappears, retain settings and notes, explain the missing image, and offer explicit relink or unlink. Show a preview before relinking. Removing the last reference releases spare access where possible and never removes the gallery original.
 
-1. Before leaving, enter a personal recipe offline. Give it a name, simulation and manual settings such as white balance, highlight and shadow. Preserve unspecified fields as unknown. Show the dial C reminder when relying on menu simulation. No instruction to overwrite a camera preset.
-2. Shoot using the camera controls. Bring a JPEG to the phone using an existing method. Select it using the system picker. Preview dimensions, source and whether original quality is known. Confirm a private local copy and explicitly link the recipe version or leave unassigned.
-3. Edit the recipe. Yesterday's photograph still points to yesterday's settings. Re-selecting identical bytes offers the existing copy. Same name with different bytes stays distinct. Deleting a notebook copy never deletes the camera or phone-library source.
-4. Cancel selection, run out of space or interrupt copying. Explain the outcome, recover safely on restart and offer retry. Denying permissions leaves recipe editing usable. Use labelled controls, scalable text, screen-reader announcements and status beyond colour.
+## Acceptance
 
-## Release criteria
+On the reference Android phone, test offline with local photos, cancellation, revocation, restart, edited and missing media, cloud-only items offline, same-name files and ten repeated selections. Require zero source mutations, retained full-resolution copies, duplicate identical links or unintended network requests by the app. Fail closed on unavailable access. The picker provider may independently require network access. Test the shared contract with a simulated iOS adapter. Real iOS support requires separate build and device evidence.
 
-Alpha target on Android and iOS: complete all four journeys with no account, no app network traffic, zero source mutations and zero extra committed copies across ten identical retries. Test airplane mode with a local asset. Report unavailable cloud items honestly. Verify each OS separately. Record timed trials from picker open to saved link and compare with manual notes. Validate usefulness with the owner before expanding.
-
-Beta candidate: one direct read-only JPEG path only on proven combinations, with interruption recovery and explicit provenance. Release requires accessibility, data deletion, migration, crash recovery, dependency audit, privacy disclosures, build signing review and rollback rehearsal. Support only tested tuples.
-
-Deferred: automatic sync, remote shooting, video, RAF rendering, settings writes, community catalogue, cloud services and additional bodies. Revisit individually after evidence and demand.
-
-## Owner choices
-
-Confirm notebook versus direct-first, first phone and OS, installed firmware, and whether a cable is acceptable. Confirm the app may store local copies. Record decisions and scope in the gate task before claiming implementation.
+Only after repeat use is demonstrated, compare direct wireless and USB-C separately against XApp plus picker. Defer automatic sync, shutter, video, camera settings writes, public recipes, AI suggestions and other bodies until they outperform existing alternatives for a specific job.

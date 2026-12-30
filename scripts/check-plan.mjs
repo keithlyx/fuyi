@@ -5,7 +5,6 @@ const read = path => readFileSync(path, 'utf8').trim();
 const plan = JSON.parse(read('tasks/xm5.json'));
 const cards = {
   'FUJI-BASE': 'XM5-A',
-  'FUJI-IMPORT': 'XM5-B',
   'FUJI-DIRECT': 'XM5-C',
   'FUJI-ALPHA': 'XM5-ALPHA',
 };
@@ -35,6 +34,31 @@ function hardware(task, record) {
     assert(/^[a-f0-9]{40}$/.test(record.commit), 'Missing app commit');
 }
 
+function sessionAuthorization(task, path) {
+  assert(path, 'Physical session authorization required');
+  const record = JSON.parse(evidence(path));
+  assert.equal(record.task, task.id);
+  assert.equal(record.decision, 'APPROVED');
+  assert(
+    record.owner && record.date && record.session && record.scope,
+    'Incomplete session authorization',
+  );
+  return record;
+}
+
+function validateApproval(decision) {
+  assert.equal(decision.task, 'FUJI-PLAN');
+  assert.equal(decision.decision, 'APPROVED');
+  assert(decision.owner && decision.date && decision.scope);
+  assert.equal(
+    decision.scope,
+    'Android prototype IDENTITY through COMPARE',
+    'Approval scope',
+  );
+  assert.equal(decision.route, 'notebook', 'Approval route');
+  assert.equal(decision.message, 'proceed', 'Approval message');
+}
+
 function validate({ tasks, approval }) {
   const byId = new Map(tasks.map(t => [t.id, t]));
   assert.equal(byId.size, tasks.length, 'Duplicate task');
@@ -42,13 +66,37 @@ function validate({ tasks, approval }) {
     assert(byId.has(id), id);
   if (approval !== null) {
     const decision = JSON.parse(evidence(approval));
-    assert.equal(decision.task, 'FUJI-PLAN');
-    assert.equal(decision.decision, 'APPROVED');
-    assert(decision.owner && decision.date && decision.scope);
+    validateApproval(decision);
     assert(['notebook', 'direct-first'].includes(decision.route));
     if (decision.route === 'direct-first') {
       assert(byId.get('FUJI-RECIPE').dependencies.includes('FUJI-DIRECT'));
     }
+  }
+  const sequence = [
+    'FUJI-PLAN',
+    'FUJI-IDENTITY',
+    'FUJI-RECIPE',
+    'FUJI-IMPORT',
+    'FUJI-COMPARE',
+    'FUJI-ALPHA',
+    'FUJI-RELEASE',
+  ];
+  for (const [i, id] of sequence.entries()) {
+    const task = byId.get(id);
+    assert(task, id);
+    if (i)
+      assert(
+        task.dependencies.includes(sequence[i - 1]),
+        'Missing prerequisite ' + id,
+      );
+    if (i > 0 && i < 5)
+      assert.equal(task.hardware_validation_requirement, 'NOT_REQUIRED');
+    if (i > 0 && i < 5)
+      assert.deepEqual(
+        task.dependencies,
+        [sequence[i - 1]],
+        'Prototype dependency ' + id,
+      );
   }
   const visited = new Set();
   const visiting = new Set();
@@ -79,6 +127,8 @@ function validate({ tasks, approval }) {
         .includes(t.status),
       t.status,
     );
+    for (const key of ['customer_value', 'alternative', 'stop_if'])
+      assert(t[key]?.trim(), 'Missing business rationale ' + t.id);
     for (const path of t.authoritative_documents) assert(read(path), path);
     if (cards[t.id])
       assert.equal(t.hardware_validation_requirement, 'REQUIRED');
@@ -87,6 +137,41 @@ function validate({ tasks, approval }) {
       assert(approval, 'Missing owner approval');
     for (const dep of t.dependencies)
       assert.equal(byId.get(dep).status, 'DONE', dep);
+    if (cards[t.id]) sessionAuthorization(t, t.session_authorization);
+    if (t.id === 'FUJI-ALPHA') {
+      const walkthrough = JSON.parse(evidence(t.walkthrough_result));
+      assert.equal(walkthrough.task, t.id);
+      assert.equal(walkthrough.outcome, 'PASS');
+      assert(
+        walkthrough.owner &&
+          walkthrough.date &&
+          walkthrough.consent &&
+          walkthrough.participants === 8,
+        'Approved walkthrough required',
+      );
+      sessionAuthorization(t, t.pilot_approval);
+    }
+    if (t.id === 'FUJI-DIRECT') {
+      assert(
+        t.route_authorizations?.length,
+        'Direct requires session authorization',
+      );
+      for (const path of t.route_authorizations) {
+        const authorization = JSON.parse(evidence(path));
+        assert.equal(authorization.task, t.id);
+        assert(['wireless', 'USB-C'].includes(authorization.transport));
+        assert.equal(authorization.route_decision, 'PERMITTED');
+        const consent = sessionAuthorization(t, authorization.session_consent);
+        assert.equal(consent.transport, authorization.transport);
+        assert.equal(consent.session, authorization.session);
+        if (t.status === 'DONE') {
+          const result = JSON.parse(evidence(authorization.hardware_result));
+          hardware(t, result);
+          assert.equal(result.transport, authorization.transport);
+          assert.equal(result.session, authorization.session);
+        }
+      }
+    }
     if (t.status !== 'READY')
       assert(t.owner && t.owner_session && t.branch && t.worktree, t.id);
     if (t.status !== 'DONE') continue;
@@ -97,6 +182,30 @@ function validate({ tasks, approval }) {
       'Review and verification records required',
     );
     t.evidence.forEach(evidence);
+    const records = t.evidence
+      .filter(path => path.endsWith('.json'))
+      .map(path => JSON.parse(evidence(path)));
+    const review = records.find(
+      record =>
+        record.task === t.id &&
+        record.kind === 'independent-review' &&
+        record.outcome === 'PASS',
+    );
+    const verification = records.find(
+      record =>
+        record.task === t.id &&
+        record.kind === 'deterministic-verification' &&
+        record.outcome === 'PASS',
+    );
+    assert(
+      review?.reviewer && review.reviewer !== t.owner_session,
+      'Independent review required',
+    );
+    assert(
+      verification?.commands?.length &&
+        verification.commands.every(command => command.exit === 0),
+      'Passing command evidence required',
+    );
     if (t.hardware_validation_requirement === 'REQUIRED') {
       assert(cards[t.id], 'Define hardware test ID');
       hardware(t, JSON.parse(evidence(t.hardware_result)));
@@ -111,6 +220,12 @@ const invalid = (change, expected) => {
   assert.throws(() => validate(copy), expected);
 };
 invalid(tasks => tasks.push(tasks[0]), /Duplicate/);
+invalid(tasks => {
+  tasks[0].customer_value = '';
+}, /Missing business rationale/);
+invalid(tasks => {
+  tasks.find(t => t.id === 'FUJI-COMPARE').dependencies = ['FUJI-PLAN'];
+}, /Missing prerequisite/);
 invalid(
   tasks => tasks.find(t => t.id === 'FUJI-PLAN').dependencies.push('FUJI-PLAN'),
   /Cycle/,
@@ -128,6 +243,27 @@ invalid((tasks, copy) => {
   copy.approval = null;
   tasks.find(t => t.id === 'FUJI-BASE').status = 'READY';
 }, /Missing owner approval/);
+invalid(tasks => {
+  tasks.find(t => t.id === 'FUJI-RECIPE').dependencies.push('FUJI-BASE');
+}, /Prototype dependency/);
+assert.throws(
+  () =>
+    validateApproval({
+      task: 'FUJI-PLAN',
+      decision: 'APPROVED',
+      owner: 'user',
+      date: '2026-09-18',
+      scope: 'Physical testing',
+      route: 'notebook',
+      message: 'proceed',
+    }),
+  /Approval scope/,
+);
+invalid((tasks, copy) => {
+  copy.approval = 'tasks/evidence/prototype-approval.json';
+  tasks.find(t => t.id === 'FUJI-PLAN').review_status = 'PENDING';
+  tasks.find(t => t.id === 'FUJI-PLAN').status = 'DONE';
+}, /PASS/);
 assert.throws(
   () =>
     hardware(
@@ -143,5 +279,5 @@ assert(
 console.log(
   'Plan OK:',
   plan.tasks.length,
-  'tasks, 6 negative cases, entry boundary',
+  'tasks, negative cases and entry boundary',
 );

@@ -84,7 +84,7 @@ Invoke-RepositoryCheck 'OpenCode JSON configuration' {
     Assert-Condition ($config.permission.bash.'npm publish*' -eq 'deny') 'Package publishing is not denied'
     Assert-Condition ($config.permission.webfetch -eq 'allow') 'Web fetching is not allowed without approval'
     Assert-Condition ($config.permission.websearch -eq 'allow') 'Web searching is not allowed without approval'
-    Assert-Condition ($null -eq $config.model) 'A guessed global model was configured'
+    Assert-Condition ($config.model -eq 'openai/gpt-5.6-luna' -and $config.small_model -eq 'openai/gpt-5.6-luna') 'Luna defaults required'
     Assert-Condition ($null -eq $config.provider) 'A guessed provider or credential configuration was added'
 }
 
@@ -100,9 +100,9 @@ $roles = @(
 
 $expectedModels = @{
     'orchestrator' = 'openai/gpt-5.6-luna'
-    'researcher' = 'ollama-cloud/deepseek-v4.1-flash'
-    'implementer' = 'ollama-cloud/deepseek-v4.1-flash'
-    'reviewer' = 'ollama-cloud/glm-5.3-flash'
+    'researcher' = 'openai/gpt-5.6-luna'
+    'implementer' = 'openai/gpt-5.6-luna'
+    'reviewer' = 'openai/gpt-5.6-luna'
     'hardware-test-planner' = 'openai/gpt-5.6-luna'
     'senior-engineer' = 'openai/gpt-5.6-sol'
     'principal-escalation' = 'openai/gpt-6-astra'
@@ -110,12 +110,12 @@ $expectedModels = @{
 
 Invoke-RepositoryCheck 'agent role files and resolved model state' {
     $policy = Read-RepoText 'config/model-policy.yaml'
-    Assert-Condition ($policy -match '(?m)^status:\s*RESOLVED$') 'Model policy is not resolved'
+    Assert-Condition ($policy -match '(?m)^status:\s*RESOLVED\r?$') 'Model policy is not resolved'
     foreach ($role in $roles) {
         $text = Read-RepoText ".opencode/agents/$role.md"
         Assert-Condition ($text.StartsWith('---')) "Missing frontmatter: $role"
-        Assert-Condition ($text -match '(?m)^description:\s*.+$') "Missing description: $role"
-        Assert-Condition ($text -match '(?m)^mode:\s*(primary|subagent)$') "Invalid mode: $role"
+        Assert-Condition ($text -match '(?m)^description:\s*.+\r?$') "Missing description: $role"
+        Assert-Condition ($text -match '(?m)^mode:\s*(primary|subagent)\r?$') "Invalid mode: $role"
         $model = $expectedModels[$role]
         Assert-Condition ($text -match [regex]::Escape("model: $model")) "Incorrect model binding: $role"
         Assert-Condition ($text -match 'Model resolution status: RESOLVED') "Missing resolved model status: $role"
@@ -126,20 +126,21 @@ Invoke-RepositoryCheck 'agent role files and resolved model state' {
 Invoke-RepositoryCheck 'agent modes and hidden emergency role' {
     $orchestrator = Read-RepoText '.opencode/agents/orchestrator.md'
     $principal = Read-RepoText '.opencode/agents/principal-escalation.md'
-    Assert-Condition ($orchestrator -match '(?m)^mode: primary$') 'Orchestrator is not primary'
-    Assert-Condition ($principal -match '(?m)^mode: subagent$') 'Principal escalation is not a subagent'
-    Assert-Condition ($principal -match '(?m)^hidden: true$') 'Principal escalation is not hidden'
+    Assert-Condition ($orchestrator -match '(?m)^mode: primary\r?$') 'Orchestrator is not primary'
+    Assert-Condition ($principal -match '(?m)^mode: subagent\r?$') 'Principal escalation is not a subagent'
+    Assert-Condition ($principal.Contains('disable: true') -and $orchestrator.Contains('"principal-escalation": deny')) 'Emergency escalation must be disabled'
+    Assert-Condition ($principal -match '(?m)^hidden: true\r?$') 'Principal escalation is not hidden'
 }
 
 Invoke-RepositoryCheck 'one-level delegation allowlist' {
     $orchestrator = Read-RepoText '.opencode/agents/orchestrator.md'
-    Assert-Condition ($orchestrator -match '(?m)^    "\*": deny$') 'Orchestrator task wildcard is not denied'
-    foreach ($role in @('researcher', 'implementer', 'reviewer', 'hardware-test-planner', 'senior-engineer', 'principal-escalation')) {
+    Assert-Condition ($orchestrator -match '(?m)^    "\*": deny\r?$') 'Orchestrator task wildcard is not denied'
+    foreach ($role in @('researcher', 'implementer', 'reviewer', 'hardware-test-planner', 'senior-engineer')) {
         Assert-Condition ($orchestrator -match [regex]::Escape("    `"$role`": allow")) "Orchestrator cannot allow $role"
     }
     foreach ($role in $roles | Where-Object { $_ -ne 'orchestrator' }) {
         $text = Read-RepoText ".opencode/agents/$role.md"
-        Assert-Condition ($text -match '(?m)^  task: deny$') "$role can invoke subagents"
+        Assert-Condition ($text -match '(?m)^  task: deny\r?$') "$role can invoke subagents"
     }
 }
 
@@ -149,15 +150,15 @@ Invoke-RepositoryCheck 'role edit boundaries' {
     $implementer = Read-RepoText '.opencode/agents/implementer.md'
     $principal = Read-RepoText '.opencode/agents/principal-escalation.md'
     $senior = Read-RepoText '.opencode/agents/senior-engineer.md'
-    Assert-Condition ($reviewer -match '(?m)^  edit: deny$') 'Reviewer edit permission is not denied'
-    Assert-Condition ($researcher -match '(?m)^    "\*": deny$' -and $researcher -match 'docs/research/\*\*') 'Researcher edit boundary is missing'
-    Assert-Condition ($implementer -match '(?m)^    "\.opencode/\*\*": deny$' -and $implementer -match '(?m)^    "config/\*\*": deny$') 'Implementer protected-file boundary is missing'
-    Assert-Condition ($principal -match '(?m)^  edit: deny$') 'Principal escalation edit permission is not denied'
-    Assert-Condition ($reviewer -match '(?m)^    "\*": deny$') 'Reviewer shell wildcard is not denied'
-    Assert-Condition ($senior -match '(?m)^    "\*": deny$') 'Senior shell wildcard is not denied'
+    Assert-Condition ($reviewer -match '(?m)^  edit: deny\r?$') 'Reviewer edit permission is not denied'
+    Assert-Condition ($researcher -match '(?m)^    "\*": deny\r?$' -and $researcher -match 'docs/research/\*\*') 'Researcher edit boundary is missing'
+    Assert-Condition ($implementer -match '(?m)^    "\.opencode/\*\*": deny\r?$' -and $implementer -match '(?m)^    "config/\*\*": deny\r?$') 'Implementer protected-file boundary is missing'
+    Assert-Condition ($principal -match '(?m)^  edit: deny\r?$') 'Principal escalation edit permission is not denied'
+    Assert-Condition ($reviewer -match '(?m)^    "\*": deny\r?$') 'Reviewer shell wildcard is not denied'
+    Assert-Condition ($senior -match '(?m)^    "\*": deny\r?$') 'Senior shell wildcard is not denied'
     foreach ($role in @('orchestrator', 'implementer', 'reviewer', 'senior-engineer')) {
         $text = Read-RepoText ".opencode/agents/$role.md"
-        Assert-Condition ($text -notmatch '(?m)^  bash:\s*ask$') "Routine bash remains approval-gated: $role"
+        Assert-Condition ($text -notmatch '(?m)^  bash:\s*ask\r?$') "Routine bash remains approval-gated: $role"
     }
 }
 
@@ -165,8 +166,8 @@ Invoke-RepositoryCheck 'project command files' {
     foreach ($command in @('continue', 'status', 'hardware-result', 'review-status')) {
         $text = Read-RepoText ".opencode/commands/$command.md"
         Assert-Condition ($text.StartsWith('---')) "Missing command frontmatter: $command"
-        Assert-Condition ($text -match '(?m)^description:\s*.+$') "Missing command description: $command"
-        Assert-Condition ($text -match '(?m)^agent: orchestrator$') "Command is not routed to orchestrator: $command"
+        Assert-Condition ($text -match '(?m)^description:\s*.+\r?$') "Missing command description: $command"
+        Assert-Condition ($text -match '(?m)^agent: orchestrator\r?$') "Command is not routed to orchestrator: $command"
     }
     Assert-Condition ((Read-RepoText '.opencode/commands/continue.md') -match '\$ARGUMENTS') 'Continue does not accept optional context'
     Assert-Condition ((Read-RepoText '.opencode/commands/hardware-result.md') -match 'UNKNOWN') 'Hardware result does not preserve unknown fields'
@@ -186,7 +187,7 @@ Invoke-RepositoryCheck 'structured task state' {
     foreach ($field in @('id:', 'title:', 'milestone:', 'status:', 'priority:', 'owner:', 'branch:', 'worktree:', 'dependencies:', 'objective:', 'acceptance_criteria:', 'in_scope:', 'out_of_scope:', 'authoritative_documents:', 'risks:', 'verification_requirements:', 'hardware_validation_requirement:', 'review_status:', 'verification_status:', 'created:', 'updated:')) {
         Assert-Condition ($task -match [regex]::Escape($field)) "Task field missing: $field"
     }
-    Assert-Condition ($task -match '(?m)^status: (IN_PROGRESS|VERIFICATION|BLOCKED|DONE)$') 'Bootstrap task is not in an active verification state'
+    Assert-Condition ($task -match '(?m)^status: (IN_PROGRESS|VERIFICATION|BLOCKED|DONE)\r?$') 'Bootstrap task is not in an active verification state'
     Assert-Condition ((Read-RepoText 'tasks/roadmap.md') -match 'TODO.*READY.*CLAIMED.*IN_PROGRESS.*IMPLEMENTED.*REVIEW.*CHANGES_REQUIRED.*VERIFICATION.*DONE') 'Task lifecycle states are incomplete'
     Assert-Condition ((Read-RepoText 'tasks/evidence/README.md') -match 'HARDWARE-VERIFIED') 'Hardware evidence semantics are missing'
 }
@@ -208,8 +209,8 @@ Invoke-RepositoryCheck 'project-local skills and provenance' {
         $skillPath = Join-Path $dir.FullName 'SKILL.md'
         Assert-Condition (Test-Path -LiteralPath $skillPath -PathType Leaf) "Missing SKILL.md: $($dir.Name)"
         $skillText = Get-Content -LiteralPath $skillPath -Raw
-        $name = [regex]::Match($skillText, '(?m)^name:\s*(.+)$')
-        $description = [regex]::Match($skillText, '(?m)^description:\s*(.+)$')
+        $name = [regex]::Match($skillText, '(?m)^name:\s*(.+)\r?$')
+        $description = [regex]::Match($skillText, '(?m)^description:\s*(.+)\r?$')
         Assert-Condition ($name.Success -and $name.Groups[1].Value.Trim() -eq $dir.Name) "Skill name mismatch: $($dir.Name)"
         Assert-Condition $description.Success "Skill description missing: $($dir.Name)"
     }

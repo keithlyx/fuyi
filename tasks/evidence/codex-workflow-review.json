@@ -1,0 +1,8 @@
+{
+  "task": "FUJI-VERIFY-WORKFLOW",
+  "kind": "independent-review",
+  "reviewer": "01a2c24d-53d1-7fa0-abd4-348c21f3044e",
+  "model": "gpt-6-luna",
+  "outcome": "PASS",
+  "findings": "Pascal identified a missed platform variant and verified emulator-only targeting and hash checks. Goodall confirmed the resolution fixture and inclusion in npm verify."
+}

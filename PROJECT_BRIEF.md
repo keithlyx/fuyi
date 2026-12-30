@@ -1,9 +1,9 @@
 # X-M5 companion
 
-Owner direction: pivot to the Fujifilm X-M5, preserve engineering assets and complete research and planning. This authorizes no product build, dependency, hardware operation or SDK acceptance.
+Owner direction: Android first on OPPO Find X9. Keep iOS compatible through shared domain logic and separate native media adapters. Camera body firmware 1.30 and lens firmware 1.12 are owner-reported. Lens model and OS versions can wait until test preparation.
 
-Carry forward as proposed principles: Android and iOS, local-first, no account for core use, privacy, honest recovery and high confidence before automating camera actions. Target the owner's actual body and firmware first. No other model is implied.
+Build the planning package around gallery references, private local recipe metadata and photo history. No duplicate full-resolution library. Photography companion first, direct wireless and USB-C workflows later, each independently proven. No SDK or physical operations authorized.
 
-Proposed first outcome: after a walk, identify which recipe was used and keep one selected image with it, without duplicate copies or a silent quality downgrade. Investigate direct camera access separately. The owner has not selected a release priority or transport.
+The owner selected recipe discovery and photo sharing as the primary product direction. Start from creator links, support screenshot-based recipe drafts, and share a photo paired with its recipe. The notebook supports saved recipes and attribution. The current approval covers a clickable browser prototype.
 
-Start at docs/product/prd.md and tasks/xm5.json. Historical material is indexed in ARCHIVE.md.
+Every proposed investment must identify a photographer benefit, a competing alternative, a measurable advantage or necessary enabling role, and a reason to stop. See docs/product/business.md. Direction is confirmed. Implementation still requires reviewed scope, recorded approval and a bounded claim.

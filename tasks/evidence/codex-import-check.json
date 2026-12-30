@@ -1,0 +1,15 @@
+{
+  "task": "FUJI-IMPORT",
+  "kind": "deterministic-verification",
+  "outcome": "PASS",
+  "commands": [
+    { "command": "npm run check:plan", "exit": 0 },
+    { "command": "npm run typecheck", "exit": 0 },
+    { "command": "npm run lint", "exit": 0 },
+    { "command": "npm run format:check", "exit": 0 },
+    { "command": "npm run test:ci -- --runInBand", "exit": 0, "tests_passed": 116 },
+    { "command": "npm run secrets:check", "exit": 0 },
+    { "command": "gradle -p android :app:assembleDebug :app:assembleDebugAndroidTest --offline --no-daemon", "exit": 0 }
+  ],
+  "limitations": "Android instrumentation APK compiled only. No device or emulator execution, physical media, or actual provider validation."
+}

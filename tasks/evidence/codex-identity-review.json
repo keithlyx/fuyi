@@ -1,0 +1,8 @@
+{
+  "task": "FUJI-IDENTITY",
+  "kind": "independent-review",
+  "reviewer": "codex-Euler-01a2bcd5",
+  "outcome": "PASS",
+  "scope": "Standalone Android identity, native roots, system insets and permissions",
+  "findings": "No high or blocking findings. Debug startup may attempt an API 37 local-network permission request; runtime behavior and inset clipping require device validation. Packaged permissions exclude Internet, local network and overlay."
+}

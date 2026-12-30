@@ -31,7 +31,7 @@ A skill may guide methodology but may not broaden an agent's authority or permis
 - Do not silently expand scope.
 - Prefer small, dependency-ordered slices.
 - Keep implementation, independent review, and deterministic verification separate.
-- Model escalation is controlled by the orchestrator and must follow the recorded escalation policy.
+- Use Codex built-in agents for this project. The orchestrator controls delegation and review. Do not launch OpenCode or substitute external providers.
 - Use one writer per worktree; concurrent implementation requires isolated branches/worktrees.
 - Preserve failing evidence and make blockers visible in structured task state.
 
@@ -43,3 +43,5 @@ Planning only until recorded owner approval and a claimed, bounded task.
 Physical tests and SDK use require separate explicit authorization. Never
 promote vendor features, competitor claims or mocks to app evidence.
 Run npm run check:plan after state edits. See docs/operations/agent-workflow.md.
+
+For a direct owner instruction to proceed with the X-M5 prototype, follow docs/specs/build.md. Record approval before claiming work. Use separate Codex implementation and read-only review agents, followed by deterministic checks.

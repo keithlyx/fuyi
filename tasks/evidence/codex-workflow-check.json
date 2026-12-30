@@ -1,0 +1,28 @@
+{
+  "task": "FUJI-VERIFY-WORKFLOW",
+  "kind": "deterministic-verification",
+  "outcome": "PASS",
+  "commands": [
+    {
+      "command": "npm run check:architecture",
+      "exit": 0
+    },
+    {
+      "command": "npm run check:plan",
+      "exit": 0
+    },
+    {
+      "command": "npm run format:check",
+      "exit": 0
+    },
+    {
+      "command": "git diff --check",
+      "exit": 0
+    },
+    {
+      "command": "scripts/android-smoke.ps1 -Command smoke -Serial emulator-5554 -Install -Screenshot <local output>",
+      "exit": 0
+    }
+  ],
+  "limits": "Static imports and supported platform suffix resolution. Runtime smoke covers the named screens only."
+}

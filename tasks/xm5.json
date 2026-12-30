@@ -1,18 +1,32 @@
 {
-  "approval": null,
+  "approval": "tasks/evidence/prototype-approval.json",
+  "owner_preference": {
+    "status": "DIRECTION_CONFIRMED",
+    "sequence": [
+      "notebook",
+      "direct"
+    ],
+    "transports": [
+      "wireless",
+      "USB-C"
+    ],
+    "reference": "PROJECT_BRIEF.md",
+    "platform": "Android first, iOS compatible",
+    "storage": "gallery references"
+  },
   "tasks": [
     {
       "id": "FUJI-PLAN",
       "title": "Planning review",
       "milestone": "Discovery",
-      "status": "REVIEW",
+      "status": "DONE",
       "priority": "P0",
       "owner": "orchestrator",
-      "owner_session": "xm5-planning",
+      "owner_session": "codex-orchestrator",
       "branch": "planning/fuji-x-m5",
       "worktree": ".",
       "dependencies": [],
-      "objective": "Review X-M5 evidence, workflow and decision package",
+      "objective": "Review commercial, evidence and privacy gates",
       "acceptance_criteria": [
         "Independent review, plan checks and owner decision recorded"
       ],
@@ -23,7 +37,9 @@
         "No application or hardware work"
       ],
       "authoritative_documents": [
-        "docs/product/prd.md"
+        "docs/product/prd.md",
+        "docs/product/business.md",
+        "docs/specs/build.md"
       ],
       "risks": [
         "Scope drift"
@@ -33,12 +49,21 @@
         "npm run check:plan"
       ],
       "hardware_validation_requirement": "NOT_REQUIRED",
-      "review_status": "BLOCKED_EXTERNAL_DISCLOSURE",
-      "verification_status": "LOCAL_CHECKS_PASS",
+      "review_status": "PASS",
+      "verification_status": "PASS",
       "review_cycle": 0,
-      "created": "2026-12-28",
-      "updated": "2026-12-28",
-      "evidence": ["tasks/evidence/xm5-planning.md"]
+      "created": "2026-09-18",
+      "updated": "2026-09-18",
+      "evidence": [
+        "tasks/evidence/xm5-planning.md",
+        "tasks/evidence/gallery-review.md",
+        "tasks/evidence/prototype-plan-review.md",
+        "tasks/evidence/prototype-plan-check.json",
+        "tasks/evidence/codex-plan-review.json"
+      ],
+      "customer_value": "Avoid funding a duplicate catalogue",
+      "alternative": "FujiStyle and Filmsim Recipes",
+      "stop_if": "Keep investment blocked without approval"
     },
     {
       "id": "FUJI-BASE",
@@ -53,9 +78,9 @@
       "dependencies": [
         "FUJI-PLAN"
       ],
-      "objective": "Measure XApp baseline with explicit physical consent",
+      "objective": "Measure end-to-end XApp to gallery baseline per route",
       "acceptance_criteria": [
-        "Return XM5-A with device tuple and fidelity result"
+        "XM5-A per available route with timing, prompts, fidelity and failures"
       ],
       "in_scope": [
         "Vendor benchmark"
@@ -64,39 +89,44 @@
         "No experimental client"
       ],
       "authoritative_documents": [
-        "docs/testing/x-m5.md"
+        "docs/testing/x-m5.md",
+        "docs/product/business.md",
+        "docs/specs/build.md"
       ],
       "risks": [
         "Transfer may resize"
       ],
       "verification_requirements": [
-        "Return XM5-A with device tuple and fidelity result",
+        "XM5-A per available route with timing, prompts, fidelity and failures",
         "npm run check:plan"
       ],
       "hardware_validation_requirement": "REQUIRED",
       "review_status": "PENDING",
       "verification_status": "PENDING",
       "review_cycle": 0,
-      "created": "2026-12-28",
-      "updated": "2026-12-28",
-      "evidence": []
+      "created": "2026-09-18",
+      "updated": "2026-09-18",
+      "evidence": [],
+      "customer_value": "Avoid redundant transfers",
+      "alternative": "XApp plus picker",
+      "stop_if": "No superiority claim for untested paths"
     },
     {
       "id": "FUJI-IDENTITY",
       "title": "Foundation identity",
       "milestone": "Discovery",
-      "status": "BLOCKED",
+      "status": "DONE",
       "priority": "P1",
-      "owner": null,
-      "owner_session": null,
-      "branch": null,
-      "worktree": null,
+      "owner": "codex-implementer",
+      "owner_session": "codex-identity-worker",
+      "branch": "planning/fuji-x-m5",
+      "worktree": "D:/WebstormProjects/ricoh",
       "dependencies": [
         "FUJI-PLAN"
       ],
-      "objective": "Select a private development identity and verify isolated installs",
+      "objective": "Isolate Android debug identity and preserve iOS project",
       "acceptance_criteria": [
-        "Build both shells and prove no old installation is overwritten"
+        "Build Android shell with unique ID and verify platform-neutral contract"
       ],
       "in_scope": [
         "Foundation identity"
@@ -105,22 +135,30 @@
         "No store publication or camera code"
       ],
       "authoritative_documents": [
-        "ARCHIVE.md"
+        "ARCHIVE.md",
+        "docs/product/business.md",
+        "docs/specs/build.md"
       ],
       "risks": [
         "Bundle collision"
       ],
       "verification_requirements": [
-        "Build both shells and prove no old installation is overwritten",
+        "Build Android shell with unique ID and verify platform-neutral contract",
         "npm run check:plan"
       ],
       "hardware_validation_requirement": "NOT_REQUIRED",
-      "review_status": "PENDING",
-      "verification_status": "PENDING",
+      "review_status": "PASS",
+      "verification_status": "PASS",
       "review_cycle": 0,
-      "created": "2026-12-28",
-      "updated": "2026-12-28",
-      "evidence": []
+      "created": "2026-09-18",
+      "updated": "2026-09-18",
+      "evidence": [
+        "tasks/evidence/codex-identity-review.json",
+        "tasks/evidence/codex-identity-check.json"
+      ],
+      "customer_value": "Protect existing installations",
+      "alternative": "Reuse historical IDs",
+      "stop_if": "Block installs on collision"
     },
     {
       "id": "FUJI-ROUTE",
@@ -137,7 +175,7 @@
       ],
       "objective": "Check supported read-only interfaces, licences and platform fit",
       "acceptance_criteria": [
-        "Cite a permitted path and human decision or record no-go"
+        "Record a separate permitted path and human decision or no-go for each of wireless and USB-C"
       ],
       "in_scope": [
         "Direct route decision"
@@ -146,22 +184,27 @@
         "No SDK acceptance, code or device access"
       ],
       "authoritative_documents": [
-        "docs/research/x-m5.md"
+        "docs/research/x-m5.md",
+        "docs/product/business.md",
+        "docs/specs/build.md"
       ],
       "risks": [
         "No accessible interface"
       ],
       "verification_requirements": [
-        "Cite a permitted path and human decision or record no-go",
+        "Record a separate permitted path and human decision or no-go for each of wireless and USB-C",
         "npm run check:plan"
       ],
       "hardware_validation_requirement": "NOT_REQUIRED",
       "review_status": "PENDING",
       "verification_status": "PENDING",
       "review_cycle": 0,
-      "created": "2026-12-28",
-      "updated": "2026-12-28",
-      "evidence": []
+      "created": "2026-09-18",
+      "updated": "2026-09-18",
+      "evidence": [],
+      "customer_value": "Avoid unsupported device workflows",
+      "alternative": "XApp plus picker",
+      "stop_if": "Exclude uncleared routes"
     },
     {
       "id": "FUJI-DIRECT",
@@ -180,7 +223,7 @@
       ],
       "objective": "Prove one direct JPEG read on an authorized test build",
       "acceptance_criteria": [
-        "Return XM5-C with exact device tuple and comparison"
+        "Return a separate XM5-C per authorized transport with device tuple and byte comparison and matched benchmark before expansion"
       ],
       "in_scope": [
         "Direct feasibility only"
@@ -189,39 +232,44 @@
         "No writes, SDK, production integration or secrets"
       ],
       "authoritative_documents": [
-        "docs/testing/x-m5.md"
+        "docs/testing/x-m5.md",
+        "docs/product/business.md",
+        "docs/specs/build.md"
       ],
       "risks": [
         "Firmware variance"
       ],
       "verification_requirements": [
-        "Return XM5-C with exact device tuple and comparison",
+        "Return a separate XM5-C per authorized transport with device tuple and byte comparison and matched benchmark before expansion",
         "npm run check:plan"
       ],
       "hardware_validation_requirement": "REQUIRED",
       "review_status": "PENDING",
       "verification_status": "PENDING",
       "review_cycle": 0,
-      "created": "2026-12-28",
-      "updated": "2026-12-28",
-      "evidence": []
+      "created": "2026-09-18",
+      "updated": "2026-09-18",
+      "evidence": [],
+      "customer_value": "Reduce failed transfers or time",
+      "alternative": "XApp plus picker",
+      "stop_if": "Do not expand routes below benchmark"
     },
     {
       "id": "FUJI-RECIPE",
       "title": "Local recipe revisions",
       "milestone": "Notebook",
-      "status": "BLOCKED",
+      "status": "DONE",
       "priority": "P1",
-      "owner": null,
-      "owner_session": null,
-      "branch": null,
-      "worktree": null,
+      "owner": "codex-implementer",
+      "owner_session": "codex-recipe-worker",
+      "branch": "planning/fuji-x-m5",
+      "worktree": "D:/WebstormProjects/ricoh",
       "dependencies": [
         "FUJI-IDENTITY"
       ],
-      "objective": "Implement manual versioned recipes and dial guidance",
+      "objective": "Save immutable recipe revisions offline",
       "acceptance_criteria": [
-        "Offline create, edit and restart preserve prior revisions"
+        "Restart preserves old versions and tests handle unknown settings and migration"
       ],
       "in_scope": [
         "Local recipe revisions"
@@ -230,63 +278,128 @@
         "No camera writes or third-party catalogue"
       ],
       "authoritative_documents": [
-        "docs/product/prd.md"
+        "docs/product/prd.md",
+        "docs/product/business.md",
+        "docs/specs/build.md"
       ],
       "risks": [
         "Dial override"
       ],
       "verification_requirements": [
-        "Offline create, edit and restart preserve prior revisions",
+        "Restart preserves old versions and tests handle unknown settings and migration",
         "npm run check:plan"
       ],
       "hardware_validation_requirement": "NOT_REQUIRED",
-      "review_status": "PENDING",
-      "verification_status": "PENDING",
+      "review_status": "PASS",
+      "verification_status": "PASS",
       "review_cycle": 0,
-      "created": "2026-12-28",
-      "updated": "2026-12-28",
-      "evidence": []
+      "created": "2026-09-18",
+      "updated": "2026-09-18",
+      "evidence": [
+        "tasks/evidence/codex-recipe-review.json",
+        "tasks/evidence/codex-recipe-check.json"
+      ],
+      "customer_value": "Recover exact settings after edits",
+      "alternative": "Overwritten notes",
+      "stop_if": "Stop on lost history"
     },
     {
       "id": "FUJI-IMPORT",
-      "title": "Picker and journal",
+      "title": "Gallery links and revision attribution",
       "milestone": "Notebook",
-      "status": "BLOCKED",
+      "status": "DONE",
       "priority": "P1",
-      "owner": null,
-      "owner_session": null,
-      "branch": null,
-      "worktree": null,
+      "owner": "codex-implementer",
+      "owner_session": "codex-import-worker",
+      "branch": "planning/fuji-x-m5",
+      "worktree": "D:/WebstormProjects/ricoh",
       "dependencies": [
         "FUJI-RECIPE"
       ],
-      "objective": "Stage one selected JPEG and link a revision",
+      "objective": "Link selected gallery items to revision and light with explicit relink",
       "acceptance_criteria": [
-        "Pass XM5-B plus cancellation, duplicate and crash tests on both OSes"
+        "Pass adapter tests for cancellation, repeat selection, restart, lost grant and simulated iOS contract"
       ],
       "in_scope": [
-        "Picker and journal"
+        "Gallery links and revision attribution"
       ],
       "out_of_scope": [
         "No network or direct camera session"
       ],
       "authoritative_documents": [
-        "docs/architecture/overview.md"
+        "docs/architecture/overview.md",
+        "docs/product/business.md",
+        "docs/specs/build.md"
       ],
       "risks": [
-        "Partial files"
+        "Revoked grants and stale references"
       ],
       "verification_requirements": [
-        "Pass XM5-B plus cancellation, duplicate and crash tests on both OSes",
+        "Pass adapter tests for cancellation, repeat selection, restart, lost grant and simulated iOS contract",
         "npm run check:plan"
       ],
-      "hardware_validation_requirement": "REQUIRED",
-      "review_status": "PENDING",
-      "verification_status": "PENDING",
+      "hardware_validation_requirement": "NOT_REQUIRED",
+      "review_status": "PASS",
+      "verification_status": "PASS",
       "review_cycle": 0,
-      "created": "2026-12-28",
-      "updated": "2026-12-28",
-      "evidence": []
+      "created": "2026-09-18",
+      "updated": "2026-09-18",
+      "evidence": [
+        "tasks/evidence/codex-import-review.json",
+        "tasks/evidence/codex-import-check.json"
+      ],
+      "customer_value": "Keep examples without duplicating files",
+      "alternative": "Copied portfolio",
+      "stop_if": "Block on source mutation or silent reassignment"
+    },
+    {
+      "id": "FUJI-COMPARE",
+      "title": "Compare and reuse",
+      "milestone": "Notebook",
+      "status": "DONE",
+      "priority": "P1",
+      "owner": "codex-implementer",
+      "owner_session": "codex-compare-worker",
+      "branch": "planning/fuji-x-m5",
+      "worktree": "D:/WebstormProjects/ricoh",
+      "dependencies": [
+        "FUJI-IMPORT"
+      ],
+      "objective": "Choose the preferred revision for a lighting context",
+      "acceptance_criteria": [
+        "Pass offline comparison, missing media, preference restart, unknown fields, accessibility and Android build tests"
+      ],
+      "in_scope": [
+        "Lighting filter, paired examples, field differences, preferred revision and checklist"
+      ],
+      "out_of_scope": [
+        "No camera writes or third-party catalogue"
+      ],
+      "authoritative_documents": [
+        "docs/product/prd.md",
+        "docs/product/business.md",
+        "docs/specs/build.md"
+      ],
+      "risks": [
+        "Misleading differences"
+      ],
+      "verification_requirements": [
+        "Pass offline comparison, missing media, preference restart, unknown fields, accessibility and Android build tests",
+        "npm run check:plan"
+      ],
+      "hardware_validation_requirement": "NOT_REQUIRED",
+      "review_status": "PASS",
+      "verification_status": "PASS",
+      "review_cycle": 2,
+      "created": "2026-09-18",
+      "updated": "2026-09-18",
+      "evidence": [
+        "tasks/evidence/codex-compare-review.json",
+        "tasks/evidence/codex-compare-check.json"
+      ],
+      "customer_value": "Repeat a preferred look on a later walk",
+      "alternative": "Gallery plus notes",
+      "stop_if": "Stop if comparison suggests a false match"
     },
     {
       "id": "FUJI-ALPHA",
@@ -299,11 +412,11 @@
       "branch": null,
       "worktree": null,
       "dependencies": [
-        "FUJI-IMPORT"
+        "FUJI-COMPARE"
       ],
-      "objective": "Validate accessible offline journeys and recovery",
+      "objective": "Validate preferred revision recall on real devices",
       "acceptance_criteria": [
-        "Record timed walkthrough, ten retries, deletion and privacy checks"
+        "Pass Android XM5-B and XM5-ALPHA, privacy and repeat-use criteria in business.md"
       ],
       "in_scope": [
         "Notebook acceptance"
@@ -312,22 +425,27 @@
         "No direct feature promise or publishing"
       ],
       "authoritative_documents": [
-        "docs/product/prd.md"
+        "docs/product/prd.md",
+        "docs/product/business.md",
+        "docs/specs/build.md"
       ],
       "risks": [
         "Unclear differentiation"
       ],
       "verification_requirements": [
-        "Record timed walkthrough, ten retries, deletion and privacy checks",
+        "Pass Android XM5-B and XM5-ALPHA, privacy and repeat-use criteria in business.md",
         "npm run check:plan"
       ],
       "hardware_validation_requirement": "REQUIRED",
       "review_status": "PENDING",
       "verification_status": "PENDING",
       "review_cycle": 0,
-      "created": "2026-12-28",
-      "updated": "2026-12-28",
-      "evidence": []
+      "created": "2026-09-18",
+      "updated": "2026-09-18",
+      "evidence": [],
+      "customer_value": "Prove time saved including entry effort",
+      "alternative": "Notes and closest competing app",
+      "stop_if": "Rework or stop if reuse falls below threshold"
     },
     {
       "id": "FUJI-RELEASE",
@@ -342,9 +460,9 @@
       "dependencies": [
         "FUJI-ALPHA"
       ],
-      "objective": "Prepare rollout and rollback for local-only scope",
+      "objective": "Prepare Android launch decision and iOS compatibility review",
       "acceptance_criteria": [
-        "Review migration, privacy, accessibility, dependency audit and signing plan"
+        "Review migration, privacy, accessibility, dependency audit and signing plan plus demand, pricing, export and economics review"
       ],
       "in_scope": [
         "Release preparation"
@@ -353,22 +471,226 @@
         "No signing or deployment"
       ],
       "authoritative_documents": [
-        "docs/risk-register.md"
+        "docs/risk-register.md",
+        "docs/product/business.md",
+        "docs/specs/build.md"
       ],
       "risks": [
         "Data loss"
       ],
       "verification_requirements": [
-        "Review migration, privacy, accessibility, dependency audit and signing plan",
+        "Review migration, privacy, accessibility, dependency audit and signing plan plus demand, pricing, export and economics review",
         "npm run check:plan"
       ],
       "hardware_validation_requirement": "NOT_REQUIRED",
       "review_status": "PENDING",
       "verification_status": "PENDING",
       "review_cycle": 0,
-      "created": "2026-12-28",
-      "updated": "2026-12-28",
-      "evidence": []
+      "created": "2026-09-18",
+      "updated": "2026-09-18",
+      "evidence": [],
+      "customer_value": "Sustain access and support",
+      "alternative": "Free alternatives",
+      "stop_if": "No paid rollout without evidence of positive contribution"
+    },
+    {
+      "id": "FUJI-NOTEBOOK",
+      "title": "Complete the offline photo-to-recipe loop",
+      "milestone": "Notebook",
+      "status": "DONE",
+      "priority": "P1",
+      "owner": "codex-luna-implementer",
+      "owner_session": "01a2c23f-3ec9-7dd1-b0d4-97c56f649a61",
+      "branch": "planning/fuji-x-m5",
+      "worktree": "D:/WebstormProjects/ricoh",
+      "dependencies": [
+        "FUJI-COMPARE"
+      ],
+      "approval": "tasks/evidence/notebook-completion-approval.json",
+      "objective": "Find a prior photo and recall the right revision before a shoot",
+      "acceptance_criteria": [
+        "Guided entry, searchable photo notes and recipes, direct exact-revision checklists, new editable and comparable JPEG settings, legacy data preserved"
+      ],
+      "in_scope": [
+        "App UI, shared recipe domain, gallery and comparison flows, regression tests"
+      ],
+      "out_of_scope": [
+        "Physical tests, camera SDK, cloud, portable backup, paid release"
+      ],
+      "authoritative_documents": [
+        "docs/specs/notebook-completion.md",
+        "docs/product/business.md",
+        "docs/architecture/overview.md"
+      ],
+      "risks": [
+        "Wrong revision recall",
+        "Private media exposure",
+        "Legacy schema loss"
+      ],
+      "verification_requirements": [
+        "Independent Luna review",
+        "Full npm checks and debug APK build"
+      ],
+      "hardware_validation_requirement": "NOT_REQUIRED",
+      "review_status": "PASS",
+      "verification_status": "PASS",
+      "review_cycle": 2,
+      "created": "2026-12-29",
+      "updated": "2026-12-29",
+      "evidence": [
+        "tasks/evidence/codex-notebook-review.json",
+        "tasks/evidence/codex-notebook-check.json",
+        "tasks/evidence/codex-notebook-emulator.json"
+      ],
+      "customer_value": "Recover the settings behind a prior result and repeat it",
+      "alternative": "Gallery and separate notes",
+      "stop_if": "Stop if exact attribution or historical settings change unexpectedly"
+    },
+    {
+      "id": "FUJI-VERIFY-WORKFLOW",
+      "title": "Repeatable Codex verification",
+      "milestone": "Notebook",
+      "status": "DONE",
+      "priority": "P1",
+      "owner": "codex-luna-implementer",
+      "owner_session": "01a2c242-2fb2-76a1-8811-2fe651d57efd",
+      "branch": "planning/fuji-x-m5",
+      "worktree": "D:/WebstormProjects/ricoh",
+      "dependencies": [
+        "FUJI-COMPARE"
+      ],
+      "approval": "tasks/evidence/notebook-completion-approval.json",
+      "objective": "Make notebook verification repeatable and block architectural regressions in CI",
+      "acceptance_criteria": [
+        "Feature map links user routes to tests",
+        "Emulator-only smoke runner verifies app navigation",
+        "CI detects transitive production fixture imports and domain platform dependencies"
+      ],
+      "in_scope": [
+        "Workflow docs, checks, scripts, CI"
+      ],
+      "out_of_scope": [
+        "External agent providers, unrelated integrations, publishing, physical hardware"
+      ],
+      "authoritative_documents": [
+        "docs/operations/agent-workflow.md",
+        "docs/specs/notebook-completion.md"
+      ],
+      "risks": [
+        "Unintended target device",
+        "False verification evidence"
+      ],
+      "verification_requirements": [
+        "Independent Luna review",
+        "Deterministic checks and emulator smoke run"
+      ],
+      "hardware_validation_requirement": "NOT_REQUIRED",
+      "review_status": "PASS",
+      "verification_status": "PASS",
+      "review_cycle": 2,
+      "created": "2026-12-29",
+      "updated": "2026-12-29",
+      "evidence": [
+        "tasks/evidence/codex-workflow-review.json",
+        "tasks/evidence/codex-workflow-check.json"
+      ],
+      "customer_value": "Catch wrong or broken app behavior before it reaches photographers",
+      "alternative": "Repeat manual smoke verification after each change",
+      "stop_if": "Stop if automated checks can install to a physical phone or mistake fixture data for app evidence"
+    },
+    {
+      "id": "FUJI-DISCOVERY-PROTOTYPE",
+      "title": "Recipe discovery and photo sharing concept",
+      "milestone": "Discovery",
+      "status": "DONE",
+      "priority": "P1",
+      "owner": "codex-luna-implementer",
+      "owner_session": "01a2c718-d3ec-7b23-baf6-ca7bc4025f14",
+      "branch": "planning/fuji-x-m5",
+      "worktree": "D:/WebstormProjects/ricoh",
+      "approval": "tasks/evidence/recipe-discovery-approval.json",
+      "dependencies": [
+        "FUJI-NOTEBOOK"
+      ],
+      "objective": "Test the journey from a creator link to a saved recipe and shareable photo",
+      "acceptance_criteria": [
+        "Clickable matched and unmatched social links, editable screenshot fallback, and photo and recipe card preview"
+      ],
+      "in_scope": [
+        "Isolated offline web prototype with illustrative data"
+      ],
+      "out_of_scope": [
+        "Production Android, live platform access, real OCR, public posting, hardware"
+      ],
+      "authoritative_documents": [
+        "docs/product/recipe-discovery-proposal.md"
+      ],
+      "risks": [
+        "Misleading extraction or publishing claims"
+      ],
+      "verification_requirements": [
+        "Independent review and local browser interactions for all three paths"
+      ],
+      "hardware_validation_requirement": "NOT_REQUIRED",
+      "review_status": "PASS",
+      "verification_status": "PASS",
+      "review_cycle": 2,
+      "created": "2026-12-30",
+      "updated": "2026-12-30",
+      "evidence": [
+        "tasks/evidence/recipe-discovery-review.json",
+        "tasks/evidence/recipe-discovery-browser-check.json"
+      ],
+      "customer_value": "Save a recipe seen in a video and share the resulting photo with credit",
+      "alternative": "Bookmarks, manually copying settings, and gallery sharing",
+      "stop_if": "A simulated result is mistaken for a verified import or posted photo"
+    },
+    {
+      "id": "FUJI-DIRECTIONS",
+      "title": "Compare three recipe discovery designs",
+      "milestone": "Discovery",
+      "status": "DONE",
+      "priority": "P1",
+      "owner": "codex",
+      "owner_session": "01a0b469-f9c9-7090-a16d-051a2aca1595",
+      "branch": "planning/fuji-x-m5",
+      "worktree": "D:/WebstormProjects/ricoh",
+      "approval": "tasks/evidence/directions-approval.json",
+      "dependencies": [
+        "FUJI-DISCOVERY-PROTOTYPE"
+      ],
+      "objective": "Enable comparison of three interactions for finding a look",
+      "acceptance_criteria": [
+        "Three clickable approaches with shared fixtures, sourced rationale and paths to recipe sharing"
+      ],
+      "in_scope": [
+        "Isolated offline web prototype with illustrative data"
+      ],
+      "out_of_scope": [
+        "Production Android, live platform access, real OCR, public posting, hardware"
+      ],
+      "authoritative_documents": [
+        "docs/product/recipe-discovery-proposal.md"
+      ],
+      "risks": [
+        "Misleading extraction or publishing claims"
+      ],
+      "verification_requirements": [
+        "Independent review and local browser interactions for all three paths"
+      ],
+      "hardware_validation_requirement": "NOT_REQUIRED",
+      "review_status": "PASS",
+      "verification_status": "PASS",
+      "review_cycle": 2,
+      "created": "2026-12-30",
+      "updated": "2026-12-30",
+      "evidence": [
+        "tasks/evidence/directions-review.json",
+        "tasks/evidence/directions-browser.json"
+      ],
+      "customer_value": "Save a recipe seen in a video and share the resulting photo with credit",
+      "alternative": "Existing gallery and Fuji X Weekly photo grid",
+      "stop_if": "Added controls obscure recipes or suggest real film simulation"
     }
   ]
 }

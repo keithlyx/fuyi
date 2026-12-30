@@ -46,6 +46,7 @@ dist/
 build/
 coverage/
 .gradle/
+.gradle-local/
 .idea/
 .vscode/
 .metro-health-check*

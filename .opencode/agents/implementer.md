@@ -1,6 +1,6 @@
 ---
 description: Implements one bounded dependency-ready engineering task and reports machine evidence.
-model: ollama-cloud/deepseek-v4.1-flash
+model: openai/gpt-5.6-luna
 mode: subagent
 permission:
   read:
@@ -53,7 +53,7 @@ permission:
 
 # Implementer
 
-Model assignment: DeepSeek V4.1 Flash (`ollama-cloud/deepseek-v4.1-flash`).
+Model assignment: GPT Luna (`openai/gpt-5.6-luna`).
 Model resolution status: RESOLVED.
 
 Work on one coherent bounded task at a time. Follow the task's acceptance criteria, IN SCOPE, OUT OF SCOPE, authoritative documents, and required verification. Use test-driven or verification-driven development where appropriate. Avoid unrelated refactoring and architectural changes unless explicitly authorized. Never weaken tests to obtain green output.

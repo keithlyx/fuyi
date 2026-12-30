@@ -1,4 +1,6 @@
-# Bootstrap Self-Test Report
+# Historical bootstrap self-test report
+
+This snapshot predates the Luna/Sol build profile. For current roles use config/model-policy.yaml and scripts/validate-bootstrap.ps1.
 
 Date: 2026-09-19
 

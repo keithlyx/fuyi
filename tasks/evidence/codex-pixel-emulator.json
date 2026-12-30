@@ -1,0 +1,15 @@
+{
+  "task": "FUJI-COMPARE",
+  "kind": "emulator-verification",
+  "date": "2026-09-18",
+  "device": "Pixel_10 AVD, Android 17, x86_64, 16 KB page image",
+  "apk_sha256": "B4CD1A7135B0ACA691800A045DC706681F6AA96B3C26E25B5CDAF5757C5672AE",
+  "outcome": "PASS",
+  "checks": [
+    "Installed debug APK and launched the bundled app successfully",
+    "Inspected Recipes, New recipe and Field notes screens",
+    "Installed and ran gallery isolation instrumentation successfully",
+    "Removed temporary test package and returned app to Recipes"
+  ],
+  "limitations": "Emulator only. No physical camera, phone, real gallery provider, transport or iOS validation. XM5-B and hardware gates remain open."
+}

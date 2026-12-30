@@ -20,10 +20,10 @@ The camera lets owners select JPEG, RAW and HEIF for upload. Smartphone resize c
 
 ## Mobile constraints
 
-[Android Photo Picker](https://developer.android.com/training/data-storage/shared/photo-picker) and [Apple Photos picker](https://developer.apple.com/videos/play/wwdc2021/10046/) support selected-media access. Test cancellation, cloud-only assets offline, limited access, transcoding and temporary URLs. Copy only on consent. Test Android fallback on older supported OS versions. OS import does not establish direct camera access.
+[Android Photo Picker](https://developer.android.com/training/data-storage/shared/photo-picker) and [Apple Photos picker](https://developer.apple.com/videos/play/wwdc2021/10046/) support selected-media access. Test cancellation, cloud-only assets offline, limited access, transcoding and temporary URLs. Keep only gallery references. Test Android fallback on older supported OS versions. OS import does not establish direct camera access.
 
 For a later wireless spike, [Android peer network requests](https://developer.android.com/develop/connectivity/wifi/wifi-bootstrap) require handling user decisions and network lifetime. Scope traffic to the returned network. Check OS-specific nearby Wi-Fi and Bluetooth permissions. On iOS test [local network privacy](https://developer.apple.com/documentation/technotes/tn3179-understanding-local-network-privacy), app foreground permission timing and Wi-Fi join approval separately. Denial must leave local features usable. Never promise unattended background transfer.
 
 ## Decision
 
-Pursue a foreground, owner-selected JPEG plus manual recipe workflow while investigating read-only direct access independently. Revisit priority if direct wireless is the owner's essential outcome. In that case prove it first or stop. No hardware evidence exists yet.
+Prioritize Android gallery links with a shared iOS-compatible contract. See [business decisions](../product/business.md) for competitive gates. Wireless and USB-C remain independently unverified.

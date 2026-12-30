@@ -1,0 +1,41 @@
+{
+  "task": "FUJI-NOTEBOOK",
+  "kind": "deterministic-verification",
+  "outcome": "PASS",
+  "commands": [
+    {
+      "command": "npm run check:plan",
+      "exit": 0
+    },
+    {
+      "command": "npm run typecheck",
+      "exit": 0
+    },
+    {
+      "command": "npm run lint",
+      "exit": 0
+    },
+    {
+      "command": "npm run format:check",
+      "exit": 0
+    },
+    {
+      "command": "npm run test:ci -- --runInBand",
+      "exit": 0,
+      "tests_passed": 131
+    },
+    {
+      "command": "npm run secrets:check",
+      "exit": 0
+    },
+    {
+      "command": "gradle -p android :app:assembleDebug --offline --no-daemon --console=plain",
+      "exit": 0
+    }
+  ],
+  "artifact": {
+    "path": "android/app/build/outputs/apk/debug/app-debug.apk",
+    "sha256": "179471670ae85f2e510e304833a154e8779459ef674bc2e75577166eecb397cf"
+  },
+  "limitations": "Automated app behavior uses controlled fixtures. The separate final APK emulator smoke verifies navigation. No physical hardware or market validation."
+}

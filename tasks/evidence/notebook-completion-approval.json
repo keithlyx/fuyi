@@ -1,0 +1,8 @@
+{
+  "task": "FUJI-NOTEBOOK",
+  "decision": "APPROVED",
+  "owner": "user",
+  "date": "2026-12-29",
+  "scope": "Minimum useful Android-first offline notebook improvements and Codex engineering workflow",
+  "message": "It feels very barebones now. Explore the next minumum features that would make this a complete product and implement. Use luna agents for the work."
+}

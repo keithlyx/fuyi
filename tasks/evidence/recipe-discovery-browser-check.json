@@ -1,0 +1,11 @@
+{
+  "task": "FUJI-DISCOVERY-PROTOTYPE",
+  "kind": "deterministic-verification",
+  "date": "2026-12-30",
+  "outcome": "PASS",
+  "commands": [
+    { "command": "node prototypes/recipe-discovery/smoke.mjs (CHROME_PATH points to Microsoft Edge)", "exit": 0 }
+  ],
+  "observed": "Phone-width browser checks covered catalogue search, matched YouTube save, unmatched TikTok fallback, edited draft, simulated share and actual JPEG download. The download was verified as a JPEG.",
+  "limits": "Generated photos and sample recipe data. No real extraction, actual social sharing or Android integration."
+}

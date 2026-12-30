@@ -1,0 +1,1345 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>Grain &amp; Light - Recipe library</title>
+    <style>
+      :root {
+        --bg: white;
+        --surface: #f5f6f7;
+        --text: #141518;
+        --muted: #63676e;
+        --line: #e8e9eb;
+        --accent: #17181b;
+        --mono: ui-monospace, monospace;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      html {
+        background: #f3f4f5;
+      }
+      body {
+        margin: auto;
+        max-width: 520px;
+        min-height: 100dvh;
+        background: white;
+        color: var(--text);
+        font: 15px/1.45 system-ui, sans-serif;
+        overflow-wrap: anywhere;
+      }
+      button,
+      input,
+      select {
+        font: inherit;
+        color: inherit;
+        min-width: 0;
+      }
+      button {
+        border: 0;
+        background: none;
+        padding: 0;
+        cursor: pointer;
+        touch-action: manipulation;
+        -webkit-tap-highlight-color: transparent;
+      }
+      button:active {
+        opacity: 0.65;
+      }
+      button:disabled {
+        opacity: 0.45;
+        cursor: default;
+      }
+      :focus-visible {
+        outline: 3px solid #3972cd;
+        outline-offset: 1px;
+      }
+      .icon {
+        width: 24px;
+        height: 24px;
+        stroke: currentColor;
+        fill: none;
+        stroke-width: 1.8;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .content {
+        padding: calc(17px + env(safe-area-inset-top)) 16px
+          calc(96px + env(safe-area-inset-bottom));
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0 0 12px;
+      }
+      h1 {
+        font-size: 32px;
+        letter-spacing: -1.3px;
+        line-height: 1.25;
+      }
+      .screen-heading {
+        display: flex;
+        align-items: center;
+        margin-right: -9px;
+      }
+      .screen-heading h1 {
+        margin: 0 auto 0 0;
+      }
+      .tool {
+        display: grid;
+        place-items: center;
+        width: 46px;
+        height: 46px;
+      }
+      .tool[aria-expanded='true'] {
+        background: var(--surface);
+        border-radius: 50%;
+      }
+      #layout[aria-pressed='false'] .tiles,
+      #layout[aria-pressed='true'] .single {
+        display: none;
+      }
+      .search input {
+        width: 100%;
+        border: none;
+        background: var(--surface);
+        border-radius: 14px;
+        padding: 13px;
+        margin: 12px 0 3px;
+        font-size: 16px;
+      }
+      .filters {
+        display: flex;
+        overflow: auto;
+        scrollbar-width: none;
+        gap: clamp(12px, 5vw, 26px);
+        margin: 4px 0 14px;
+      }
+      .pill {
+        min-width: fit-content;
+        position: relative;
+        height: 45px;
+        font-weight: 550;
+        color: var(--muted);
+        font-size: 14px;
+      }
+      .pill:first-child {
+        min-width: 44px;
+      }
+      .pill[aria-pressed='true'] {
+        color: var(--text);
+        font-weight: 700;
+      }
+      .pill[aria-pressed='true']:after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background: currentColor;
+        border-radius: 4px;
+        height: 3px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 22px 12px;
+        align-items: start;
+      }
+      .recipe-card {
+        text-align: left;
+        width: 100%;
+      }
+      .recipe-card img {
+        display: block;
+        width: 100%;
+        aspect-ratio: 4/5;
+        object-fit: cover;
+        border-radius: 12px;
+        background: var(--surface);
+      }
+      .card-title,
+      .card-meta {
+        display: block;
+      }
+      .card-title {
+        font-size: 15px;
+        font-weight: 650;
+        letter-spacing: -0.35px;
+        line-height: 1.25;
+        margin: 9px 1px 3px;
+      }
+      .card-meta {
+        font-size: 13px;
+        color: var(--muted);
+        margin-left: 1px;
+      }
+      .grid.large {
+        grid-template-columns: 1fr;
+      }
+      .large img {
+        aspect-ratio: auto;
+      }
+      .large .card-title {
+        font-size: 19px;
+      }
+      .bottom {
+        position: fixed;
+        bottom: 0;
+        left: 50%;
+        transform: translateX(-50%);
+        width: min(100%, 520px);
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        border-top: 1px solid var(--line);
+        padding: 5px 0 calc(7px + env(safe-area-inset-bottom));
+        background: white;
+      }
+      .nav-btn {
+        display: grid;
+        justify-items: center;
+        align-content: center;
+        gap: 4px;
+        min-height: 56px;
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--muted);
+      }
+      .nav-btn[aria-current='page'] {
+        color: var(--text);
+        font-weight: 700;
+      }
+      .nav-btn[aria-current='page'] .icon {
+        stroke-width: 2.4;
+      }
+      .eyebrow {
+        font-size: 14px;
+        font-weight: 600;
+      }
+      .primary,
+      .secondary {
+        min-height: 48px;
+        padding: 10px 16px;
+        font-size: 15px;
+        border-radius: 24px;
+        background: var(--surface);
+        font-weight: 600;
+      }
+      .primary {
+        background: var(--text);
+        color: white;
+      }
+      form > .primary,
+      #detail-content > .primary {
+        width: 100%;
+      }
+      #detail-content > .primary {
+        margin-bottom: 12px;
+      }
+      #saved-grid {
+        margin-bottom: 18px;
+      }
+      .foot {
+        margin-top: 24px;
+        padding-top: 13px;
+        border-top: 1px solid var(--line);
+        color: var(--muted);
+        font-size: 11px;
+      }
+      .panel > p {
+        color: var(--muted);
+      }
+      .notice,
+      .empty,
+      .fixture {
+        border: 1px solid var(--line);
+        background: var(--surface);
+        padding: 13px;
+        border-radius: 14px;
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .notice {
+        border-left: 3px solid var(--accent);
+      }
+      .notice strong {
+        color: var(--text);
+      }
+      .row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+      }
+      .field {
+        display: grid;
+        gap: 6px;
+        margin: 12px 0;
+        font-weight: 650;
+        font-size: 13px;
+      }
+      .field input,
+      .field select,
+      .field textarea {
+        width: 100%;
+        min-height: 46px;
+        padding: 10px 12px;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+      }
+      .field small,
+      .source {
+        color: var(--muted);
+        font-size: 12px;
+        overflow-wrap: anywhere;
+      }
+      dialog {
+        position: fixed;
+        top: auto;
+        bottom: 0;
+        margin: 0 auto;
+        width: min(100%, 520px);
+        max-width: 100%;
+        max-height: 93dvh;
+        padding: 0;
+        overflow: auto;
+        overscroll-behavior: contain;
+        background: var(--bg);
+        color: var(--text);
+        border-radius: 24px 24px 0 0;
+        border: none;
+      }
+      dialog::backdrop {
+        background: #050705b8;
+      }
+      body:has(dialog[open]) {
+        overflow: hidden;
+      }
+      .dialog-inner {
+        padding: 18px 20px calc(22px + env(safe-area-inset-bottom));
+      }
+      .dialog-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 14px;
+      }
+      .dialog-top .eyebrow {
+        color: var(--accent);
+      }
+      .close {
+        border: 1px solid var(--line);
+        background: var(--surface);
+        border-radius: 50%;
+        width: 44px;
+        height: 44px;
+        font-size: 23px;
+        line-height: 1;
+      }
+      .dialog-title {
+        font-size: 26px;
+        line-height: 1.12;
+        letter-spacing: -1px;
+        margin: 14px 0 10px;
+      }
+      .detail-photo {
+        display: block;
+        width: 100%;
+        max-height: 34dvh;
+        object-fit: cover;
+        border-radius: 17px;
+      }
+      .settings {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0 14px;
+        margin: 12px 0;
+      }
+      .checklist {
+        margin-top: 20px;
+      }
+      .settings div,
+      .checklist label {
+        border-bottom: 1px solid var(--line);
+        padding: 9px 0;
+      }
+      .settings dt {
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .settings dd {
+        margin: 0;
+        font-weight: 650;
+      }
+      .samples {
+        display: grid;
+        gap: 7px;
+        margin: 14px 0;
+      }
+      .sample {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 6px;
+        text-align: left;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 13px;
+        background: var(--surface);
+        font-size: 12px;
+      }
+      .sample span {
+        color: var(--muted);
+        white-space: nowrap;
+      }
+      .fixture {
+        margin: 14px 0;
+      }
+      .fixture pre {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        background: var(--bg);
+        border-radius: 10px;
+        padding: 12px;
+        font: 12px/1.5 var(--mono);
+      }
+      .choices {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 7px;
+        margin: 10px 0;
+      }
+      .choice {
+        border: 2px solid transparent;
+        background: var(--surface);
+        padding: 3px 3px 6px;
+        text-align: left;
+        border-radius: 12px;
+        font-size: 11px;
+        color: var(--muted);
+        overflow: hidden;
+      }
+      .choice img {
+        display: block;
+        width: 100%;
+        aspect-ratio: 1;
+        object-fit: cover;
+        border-radius: 7px;
+        margin-bottom: 4px;
+      }
+      .choice[aria-pressed='true'] {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+      .preview {
+        width: min(100%, 340px);
+        display: block;
+        margin: 14px auto;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+      }
+      .status {
+        color: var(--accent);
+        font-size: 13px;
+        font-weight: 650;
+        overflow-wrap: anywhere;
+        margin: 10px 0;
+      }
+      .check-line,
+      .checklist label {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        margin: 10px 0;
+      }
+      input[type='checkbox'] {
+        width: 20px;
+        height: 20px;
+        accent-color: var(--accent);
+        flex: none;
+      }
+      #share-work {
+        margin-top: 16px;
+      }
+      #share-work .dialog-title {
+        font-size: 18px;
+        letter-spacing: -0.5px;
+        margin-top: 20px;
+        padding-top: 15px;
+        border-top: 1px solid var(--line);
+      }
+      #share-work .row > .primary,
+      #share-work .row > .secondary {
+        flex: 1;
+      }
+      @media (min-width: 521px) {
+        body {
+          border-inline: 1px solid var(--line);
+        }
+        .wrap {
+          padding-inline: 25px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          scroll-behavior: auto !important;
+          transition: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      style="position: absolute; width: 0; height: 0; overflow: hidden"
+      aria-hidden="true"
+    >
+      <defs>
+        <symbol id="i-search" viewBox="0 0 24 24">
+          <circle cx="10.5" cy="10.5" r="6.5" />
+          <path d="m16 16 5 5" />
+        </symbol>
+        <symbol id="i-book" viewBox="0 0 24 24">
+          <path d="M5 3h14v18l-7-4-7 4z" />
+        </symbol>
+        <symbol id="i-share" viewBox="0 0 24 24">
+          <path d="M12 16V3m-5 5 5-5 5 5M4 13v7h16v-7" />
+        </symbol>
+        <symbol id="i-link" viewBox="0 0 24 24">
+          <path
+            d="m9 15 6-6m-8 5-2 2a4 4 0 0 0 6 6l4-4a4 4 0 0 0 0-6m2-2 2-2a4 4 0 0 0-6-6L9 6a4 4 0 0 0 0 6"
+            transform="translate(0 -1)"
+          />
+        </symbol>
+        <symbol id="i-compass" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="9" />
+          <path d="m16 8-3 6-5 2 3-6z" />
+        </symbol>
+      </defs>
+    </svg>
+    <main class="wrap content">
+      <section id="discover-page">
+        <div class="screen-heading">
+          <h1>Discover</h1>
+          <button
+            class="tool"
+            id="search-toggle"
+            aria-label="Search recipes"
+            aria-expanded="false"
+            aria-controls="search"
+          >
+            <svg class="icon"><use href="#i-search" /></svg>
+          </button>
+          <button
+            class="tool"
+            id="layout"
+            title="Show full-width photos"
+            aria-label="Full-width photos"
+            aria-pressed="false"
+            aria-controls="recipe-grid"
+          >
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <g class="single">
+                <rect x="3" y="5" width="18" height="14" rx="2" />
+                <path d="M6 1.5h12M6 22.5h12" />
+              </g>
+              <path
+                class="tiles"
+                d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"
+              />
+            </svg>
+          </button>
+        </div>
+        <label class="search"
+          ><input
+            hidden
+            id="search"
+            type="search"
+            placeholder="Recipe, simulation or creator"
+            aria-label="Search recipes"
+        /></label>
+        <div class="filters" id="filters" aria-label="Filter by look"></div>
+        <section id="catalogue" aria-label="Recipes">
+          <div class="grid" id="recipe-grid"></div>
+          <p id="no-results" class="empty" hidden>
+            No recipes match. Try another search or filter.
+          </p>
+        </section>
+      </section>
+      <section id="saved-page" class="panel" hidden>
+        <h1>Saved</h1>
+        <p>Recipes saved in this browser</p>
+        <div class="grid" id="saved-grid"></div>
+        <p class="empty" id="saved-empty">
+          No saved recipes yet. Open a recipe in Discover and save it here.
+        </p>
+        <button class="secondary" data-go="discover">Back to Discover</button>
+      </section>
+      <section id="share-page" class="panel" hidden>
+        <h1>Share</h1>
+        <p>
+          Pair a demo photo with a saved recipe. Your JPEG stays on this device
+          and excludes the original metadata.
+        </p>
+        <div id="share-work"></div>
+      </section>
+      <footer class="foot">
+        Offline prototype &middot; Fictional recipes and credits
+      </footer>
+    </main>
+    <nav class="bottom" aria-label="App navigation">
+      <button class="nav-btn" data-page="discover" aria-current="page">
+        <svg class="icon"><use href="#i-compass" /></svg>Discover
+      </button>
+      <button class="nav-btn import-nav" id="import-open">
+        <svg class="icon"><use href="#i-link" /></svg>Import
+      </button>
+      <button class="nav-btn" data-page="saved">
+        <svg class="icon"><use href="#i-book" /></svg>Saved
+      </button>
+      <button class="nav-btn" data-page="share">
+        <svg class="icon"><use href="#i-share" /></svg>Share
+      </button>
+    </nav>
+    <dialog id="detail-dialog" aria-labelledby="detail-title">
+      <div class="dialog-inner" id="detail-content"></div>
+    </dialog>
+    <dialog id="import-dialog" aria-labelledby="import-title">
+      <div class="dialog-inner">
+        <div class="dialog-top">
+          <span class="eyebrow">Link import</span
+          ><button
+            class="close"
+            data-close="import-dialog"
+            aria-label="Close import"
+          >
+            &times;
+          </button>
+        </div>
+        <h2 class="dialog-title" id="import-title">Find a recipe</h2>
+        <p class="notice">
+          Demo only. Links are checked against local examples.
+        </p>
+        <form id="link-form">
+          <label class="field"
+            >YouTube or TikTok URL<input
+              id="link-input"
+              type="url"
+              required
+              placeholder="https://www.youtube.com/watch?v=..." /></label
+          ><button class="primary" type="submit">Check link</button>
+        </form>
+        <div class="samples" aria-label="Sample links">
+          <button
+            class="sample"
+            data-sample="youtube"
+            data-url="https://www.youtube.com/watch?v=DemoFilm001"
+          >
+            <strong>YouTube &middot; mapped sample</strong
+            ><span>Try sample &rarr;</span>
+          </button>
+          <button
+            class="sample"
+            data-sample="tiktok"
+            data-url="https://www.tiktok.com/@fieldnotes/video/7345678901234567890"
+          >
+            <strong>TikTok &middot; unmatched sample</strong
+            ><span>Try sample &rarr;</span>
+          </button>
+          <button
+            class="sample"
+            data-sample="youtube-unmatched"
+            data-url="https://www.youtube.com/shorts/Unknown0001"
+          >
+            <strong>YouTube &middot; unmatched sample</strong
+            ><span>Try sample &rarr;</span>
+          </button>
+        </div>
+        <p class="status" id="link-status" role="status"></p>
+        <div id="import-result"></div>
+        <div class="fixture" id="fixture" hidden>
+          <span class="eyebrow">Demo screenshot &middot; simulated OCR</span>
+          <pre>
+FIELD NOTES / RECIPE
+Film simulation: Classic Chrome
+Dynamic range: DR200
+Highlight: -1
+Shadow: +2
+White balance: unclear
+Grain: not visible</pre
+          >
+          <p class="source">
+            Text fixture only. No image recognition runs. Missing or unclear
+            values need your review.
+          </p>
+          <button class="secondary" id="extract">Review editable draft</button>
+        </div>
+        <form id="draft-form" hidden>
+          <h3>Review extracted settings</h3>
+          <p class="notice">
+            Unknown values are left blank. Correct or confirm the fields before
+            saving.
+          </p>
+          <div id="draft-fields"></div>
+          <label class="check-line"
+            ><input type="checkbox" id="confirm-draft" required />I reviewed
+            these settings</label
+          >
+          <button class="primary" type="submit">Save reviewed recipe</button>
+        </form>
+      </div>
+    </dialog>
+    <script src="demo-photos.js"></script>
+    <script>
+      'use strict';
+      const $ = s => document.querySelector(s),
+        $$ = s => Array.from(document.querySelectorAll(s));
+      const asset = n => window.DEMO_PHOTOS?.[n - 1] || fallbackAsset(n);
+      function fallbackAsset(n) {
+        return '../photo-notebook/assets/frame-' + n + '.jpg';
+      }
+      const seed = [
+        {
+          id: 'gold',
+          name: 'Golden Hour Streets',
+          look: 'Warm',
+          sim: 'Classic Chrome',
+          frame: 3,
+          credit: 'Mira Vale',
+          desc: 'Ochre walls and long shadows with restrained color.',
+          settings: {
+            'Film simulation': 'Classic Chrome',
+            'Dynamic range': 'DR200',
+            Highlight: '-1',
+            Shadow: '+1',
+            Color: '+2',
+            'White balance': 'Daylight',
+          },
+        },
+        {
+          id: 'shop',
+          name: 'Jade Shopfront',
+          look: 'Muted',
+          sim: 'Classic Neg.',
+          frame: 1,
+          credit: 'Eli Rowan',
+          desc: 'Deep greens and gentle contrast for quiet storefronts.',
+          settings: {
+            'Film simulation': 'Classic Neg.',
+            'Dynamic range': 'DR400',
+            Highlight: '-1',
+            Shadow: '+2',
+            Color: '+1',
+            'White balance': 'Daylight',
+          },
+        },
+        {
+          id: 'cafe',
+          name: 'Sunday Café',
+          look: 'Warm',
+          sim: 'PRO Neg. Std',
+          frame: 2,
+          credit: 'Mira Vale',
+          desc: 'Soft light and warm neutrals for everyday scenes.',
+          settings: {
+            'Film simulation': 'PRO Neg. Std',
+            'Dynamic range': 'DR200',
+            Highlight: '-1',
+            Shadow: '0',
+            Color: '+1',
+            'White balance': 'Auto',
+          },
+        },
+        {
+          id: 'fern',
+          name: 'Garden Shadows',
+          look: 'Muted',
+          sim: 'ASTIA',
+          frame: 4,
+          credit: 'Noah Reed',
+          desc: 'Subtle greens with open shadows and smooth highlights.',
+          settings: {
+            'Film simulation': 'ASTIA',
+            'Dynamic range': 'DR200',
+            Highlight: '-1',
+            Shadow: '-1',
+            Color: '+1',
+            'White balance': 'Daylight',
+          },
+        },
+        {
+          id: 'night',
+          name: 'Blue Market Night',
+          look: 'Night',
+          sim: 'Classic Chrome',
+          frame: 5,
+          credit: 'Eli Rowan',
+          desc: 'Cool evening tones balanced against warm lights.',
+          settings: {
+            'Film simulation': 'Classic Chrome',
+            'Dynamic range': 'DR400',
+            Highlight: '-2',
+            Shadow: '+1',
+            Color: '+1',
+            'White balance': 'Auto',
+          },
+        },
+        {
+          id: 'shutter',
+          name: 'Faded Blue Shutters',
+          look: 'Muted',
+          sim: 'NOSTALGIC Neg.',
+          frame: 6,
+          credit: 'Noah Reed',
+          desc: 'Pastel blues and a soft, nostalgic finish.',
+          settings: {
+            'Film simulation': 'NOSTALGIC Neg.',
+            'Dynamic range': 'DR200',
+            Highlight: '-1',
+            Shadow: '0',
+            Color: '+1',
+            'White balance': 'Daylight',
+          },
+        },
+      ];
+      const mapped = 'https://www.youtube.com/watch?v=DemoFilm001';
+      seed[0].source = mapped;
+      seed.slice(1).forEach(r => (r.source = `Demo catalogue · ${r.credit}`));
+      const concept = new URLSearchParams(location.search).get('concept');
+      const exploring = ['finder', 'edition', 'pair', 'hybrid'].includes(
+        concept,
+      );
+      const storageKey =
+        'grain-light-prototype-v1' + (exploring ? '-' + concept : '');
+      let saved = [],
+        custom = [];
+      try {
+        const data = JSON.parse(localStorage.getItem(storageKey) || '{}');
+        saved = Array.isArray(data.saved) ? data.saved : [];
+        custom = Array.isArray(data.custom) ? data.custom : [];
+      } catch (e) {}
+      function persist() {
+        try {
+          localStorage.setItem(storageKey, JSON.stringify({ saved, custom }));
+        } catch (e) {
+          $('#global-storage-note')?.remove();
+          const p = document.createElement('p');
+          p.id = 'global-storage-note';
+          p.className = 'notice';
+          p.textContent =
+            'Browser storage is unavailable. Changes last for this session only.';
+          $('.foot').before(p);
+        }
+      }
+      const all = () => [...seed, ...custom];
+      const esc = v =>
+        String(v ?? '').replace(
+          /[&<>"']/g,
+          c =>
+            ({
+              '&': '&amp;',
+              '<': '&lt;',
+              '>': '&gt;',
+              '"': '&quot;',
+              "'": '&#39;',
+            }[c]),
+        );
+      let page = 'discover',
+        filter = 'All',
+        currentSource = '',
+        selectedPhoto = 1,
+        selectedRecipe = '',
+        shareMode = 'card',
+        shareTarget = 'Files';
+      function cards(list) {
+        return list
+          .map(
+            r =>
+              `<button class="recipe-card" data-recipe="${esc(
+                r.id,
+              )}"><img src="${asset(
+                r.frame,
+              )}" alt=""><span class="card-title">${esc(
+                r.name,
+              )}</span><span class="card-meta">${esc(r.sim)}</span></button>`,
+          )
+          .join('');
+      }
+      function renderIndex() {
+        const q = $('#search').value.trim().toLowerCase();
+        const list = all().filter(
+          r =>
+            (filter === 'All' || r.look === filter) &&
+            [r.name, r.look, r.sim, 'X-M5', r.credit]
+              .join(' ')
+              .toLowerCase()
+              .includes(q),
+        );
+        $('#recipe-grid').innerHTML = cards(list);
+        $('#no-results').hidden = !!list.length;
+        $('#filters').innerHTML = ['All', 'Warm', 'Muted', 'Night', 'Personal']
+          .map(
+            f =>
+              `<button class="pill" data-filter="${f}" aria-pressed="${
+                f === filter
+              }">${f}</button>`,
+          )
+          .join('');
+      }
+      function renderSaved() {
+        const list = all().filter(r => saved.includes(r.id));
+        $('#saved-grid').innerHTML = cards(list);
+        $('#saved-empty').hidden = !!list.length;
+      }
+      function go(p) {
+        page = p;
+        ['discover', 'saved', 'share'].forEach(x => {
+          $('#' + x + '-page').hidden = x !== p;
+        });
+        $$('[data-page]').forEach(b => {
+          if (b.dataset.page === p) b.setAttribute('aria-current', 'page');
+          else b.removeAttribute('aria-current');
+        });
+        if (p === 'saved') renderSaved();
+        if (p === 'share') renderShare();
+        window.scrollTo(0, 0);
+      }
+      function detail(id) {
+        const r = all().find(x => x.id === id);
+        if (!r) return;
+        const isSaved = saved.includes(id);
+        $(
+          '#detail-content',
+        ).innerHTML = `<div class="dialog-top"><span class="eyebrow">Recipe details</span><button class="close" data-close="detail-dialog" aria-label="Close recipe">×</button></div><img class="detail-photo" src="${asset(
+          r.frame,
+        )}" alt="Demo photograph for ${esc(
+          r.name,
+        )}"><h2 id="detail-title" class="dialog-title">${esc(
+          r.name,
+        )}</h2><button class="primary" data-save="${esc(r.id)}">${
+          isSaved ? 'Remove from saved' : 'Save privately'
+        }</button><p>${esc(r.desc)}</p><p class="source">Creator: ${esc(
+          r.credit,
+        )}<br>Source: ${esc(
+          r.source || 'Private entry',
+        )}</p><dl class="settings">${Object.entries(r.settings)
+          .map(
+            ([k, v]) =>
+              `<div><dt>${esc(k)}</dt><dd>${esc(v || 'Unknown')}</dd></div>`,
+          )
+          .join('')}</dl>${
+          isSaved
+            ? `<div class="checklist"><h3>Manual setup checklist</h3>${Object.entries(
+                r.settings,
+              )
+                .map(
+                  ([k, v]) =>
+                    `<label><input type="checkbox"> ${esc(k)} · ${esc(
+                      v || 'Review value',
+                    )}</label>`,
+                )
+                .join('')}</div>`
+            : ''
+        }`;
+        if (!$('#detail-dialog').open) {
+          $('#detail-dialog').showModal();
+          $('#detail-dialog').scrollTop = 0;
+        }
+      }
+      function toggleSave(id) {
+        saved = saved.includes(id)
+          ? saved.filter(x => x !== id)
+          : [...saved, id];
+        if (saved.includes(id)) selectedRecipe = id;
+        persist();
+        renderSaved();
+        detail(id);
+        $('#detail-dialog [data-save]').focus({ preventScroll: true });
+        $('.checklist')?.scrollIntoView({ block: 'nearest' });
+      }
+      $('#search').addEventListener('input', renderIndex);
+      $('#search-toggle').onclick = e => {
+        const field = $('#search');
+        field.hidden = !field.hidden;
+        e.currentTarget.setAttribute('aria-expanded', String(!field.hidden));
+        if (field.hidden) {
+          field.value = '';
+          renderIndex();
+        } else field.focus();
+      };
+      $('#layout').onclick = e => {
+        const large = $('#recipe-grid').classList.toggle('large');
+        e.currentTarget.title = large ? 'Show grid' : 'Show full-width photos';
+        e.currentTarget.setAttribute('aria-pressed', String(large));
+      };
+      document.addEventListener('click', e => {
+        const b = e.target.closest('button');
+        if (!b) return;
+        if (b.dataset.page) go(b.dataset.page);
+        if (b.dataset.go) go(b.dataset.go);
+        if (b.dataset.filter) {
+          filter = b.dataset.filter;
+          renderIndex();
+        }
+        if (b.dataset.recipe) detail(b.dataset.recipe);
+        if (b.dataset.save) toggleSave(b.dataset.save);
+        if (b.dataset.close) $('#' + b.dataset.close).close();
+      });
+      function resetImport() {
+        currentSource = '';
+        $('#link-input').value = '';
+        $('#link-status').textContent = '';
+        $('#import-result').innerHTML = '';
+        $('#fixture').hidden = true;
+        $('#draft-form').hidden = true;
+        $('#confirm-draft').checked = false;
+      }
+      $('#import-open').onclick = () => {
+        resetImport();
+        $('#import-dialog').showModal();
+      };
+      function parseLink(raw) {
+        let u;
+        try {
+          u = new URL(raw);
+        } catch (e) {
+          return null;
+        }
+        if (u.protocol !== 'https:' || u.username || u.password || u.port)
+          return null;
+        const h = u.hostname.toLowerCase();
+        let id = '';
+        if (['youtube.com', 'www.youtube.com', 'm.youtube.com'].includes(h)) {
+          if (u.pathname === '/watch') id = u.searchParams.get('v') || '';
+          else {
+            const m = u.pathname.match(/^\/shorts\/([\w-]{11})\/?$/);
+            if (m) id = m[1];
+          }
+        } else if (h === 'youtu.be') {
+          const m = u.pathname.match(/^\/([\w-]{11})\/?$/);
+          if (m) id = m[1];
+        } else if (
+          ['tiktok.com', 'www.tiktok.com', 'm.tiktok.com'].includes(h)
+        ) {
+          const m = u.pathname.match(/^\/@[\w.]+\/video\/(\d{10,20})\/?$/);
+          if (m) return { platform: 'TikTok', id: m[1] };
+          return null;
+        } else return null;
+        return /^[\w-]{11}$/.test(id) ? { platform: 'YouTube', id } : null;
+      }
+      function checkLink(raw) {
+        $('#confirm-draft').checked = false;
+        $('#import-result').innerHTML = '';
+        $('#fixture').hidden = true;
+        $('#draft-form').hidden = true;
+        currentSource = '';
+        const parsed = parseLink(raw);
+        if (!parsed) {
+          $('#link-status').textContent =
+            'Enter a public HTTPS YouTube video, Shorts, youtu.be or TikTok video URL.';
+          return;
+        }
+        currentSource = raw;
+        $('#link-input').value = raw;
+        $('#link-status').textContent = `${parsed.platform} link recognized.`;
+        if (parsed.platform === 'YouTube' && parsed.id === 'DemoFilm001') {
+          $(
+            '#import-result',
+          ).innerHTML = `<div class="notice"><strong>Exact creator-mapped demo match</strong><p>Golden Hour Streets · Mira Vale</p><p class="source">Source: ${esc(
+            raw,
+          )}</p><button class="primary" id="save-match">Save mapped recipe</button></div>`;
+          $('#save-match').onclick = () => {
+            if (!saved.includes('gold')) saved.push('gold');
+            selectedRecipe = 'gold';
+            persist();
+            $('#link-status').textContent =
+              'Golden Hour Streets saved privately.';
+            $('#save-match').disabled = true;
+            renderSaved();
+          };
+        } else {
+          $(
+            '#import-result',
+          ).innerHTML = `<div class="notice"><strong>No registered recipe match</strong><p class="source">Source retained: ${esc(
+            raw,
+          )}</p><p>Use the demo screenshot below to practice a manual import.</p></div>`;
+          $('#fixture').hidden = false;
+          $('#fixture').scrollIntoView({ block: 'nearest' });
+        }
+      }
+      $('#link-form').onsubmit = e => {
+        e.preventDefault();
+        checkLink($('#link-input').value.trim());
+      };
+      $$('[data-sample]').forEach(
+        a =>
+          (a.onclick = e => {
+            e.preventDefault();
+            checkLink(a.dataset.url);
+          }),
+      );
+      const fields = [
+        'Recipe name',
+        'Film simulation',
+        'Dynamic range',
+        'Highlight',
+        'Shadow',
+        'White balance',
+        'Grain',
+      ];
+      $('#extract').onclick = () => {
+        $('#confirm-draft').checked = false;
+        const values = ['', 'Classic Chrome', 'DR200', '-1', '+2', '', ''];
+        $('#draft-fields').innerHTML = fields
+          .map(
+            (f, i) =>
+              `<label class="field">${f}<input name="field${i}" value="${esc(
+                values[i],
+              )}" ${
+                i === 0
+                  ? 'required placeholder="Name this recipe"'
+                  : values[i]
+                  ? ''
+                  : 'placeholder="Unknown — enter if known"'
+              }>${
+                i > 0 && !values[i]
+                  ? '<small>Unknown in demo screenshot</small>'
+                  : ''
+              }</label>`,
+          )
+          .join('');
+        $('#draft-form').hidden = false;
+        $('#draft-form').scrollIntoView({ block: 'nearest' });
+      };
+      $('#draft-form').onsubmit = e => {
+        e.preventDefault();
+        if (!$('#confirm-draft').checked) return;
+        const data = new FormData(e.target);
+        const values = fields.map((_, i) =>
+          String(data.get('field' + i) || '').trim(),
+        );
+        if (!values[0]) return;
+        const settings = Object.fromEntries(
+          fields.slice(1).map((f, i) => [f, values[i + 1] || 'Unknown']),
+        );
+        const id = 'custom-' + Date.now();
+        custom.push({
+          id,
+          name: values[0],
+          look: 'Personal',
+          sim: values[1] || 'Unknown',
+          frame: 2,
+          credit: 'Private import',
+          desc: 'Reviewed from the simulated screenshot fixture.',
+          source: currentSource,
+          settings,
+        });
+        saved.push(id);
+        selectedRecipe = id;
+        persist();
+        renderIndex();
+        renderSaved();
+        $('#draft-form').hidden = true;
+        $('#fixture').hidden = true;
+        $('#import-result').innerHTML =
+          '<div class="notice">Reviewed recipe saved to your private collection.</div>';
+        $('#link-status').textContent = 'Saved successfully.';
+      };
+      let drawVersion = 0,
+        readyExport = false;
+      function renderShare() {
+        const list = all().filter(r => saved.includes(r.id));
+        if (!list.some(r => r.id === selectedRecipe))
+          selectedRecipe = list[0]?.id || '';
+        $('#share-work').innerHTML = `
+    <h2 class="dialog-title">1. Choose a photograph</h2>
+    <div class="choices">${seed
+      .map(
+        (r, i) =>
+          `<button class="choice" data-photo="${i + 1}" aria-pressed="${
+            selectedPhoto === i + 1
+          }"><img src="${asset(i + 1)}" alt="">Frame ${i + 1}</button>`,
+      )
+      .join('')}</div>
+    <h2 class="dialog-title">2. Attach a saved recipe</h2>
+    ${
+      list.length
+        ? `<label class="field">Recipe<select id="share-recipe">${list
+            .map(
+              r =>
+                `<option value="${esc(r.id)}" ${
+                  r.id === selectedRecipe ? 'selected' : ''
+                }>${esc(r.name)}</option>`,
+            )
+            .join('')}</select></label>`
+        : '<p class="empty">Save a recipe first to attach it to a photo.</p><button class="secondary" data-go="discover">Explore recipes</button>'
+    }
+    <h2 class="dialog-title">3. Preview &amp; export</h2>
+    <div class="row" aria-label="Export format"><button class="pill" data-mode="photo" aria-pressed="${
+      shareMode === 'photo'
+    }">Branded photo</button><button class="pill" data-mode="card" aria-pressed="${
+          shareMode === 'card'
+        }">Recipe card</button></div>
+    <p class="source">Recipe cards include creator credit and settings. Branded photos include the recipe name and credit. Demo exports omit GPS metadata.</p>
+    <canvas id="share-canvas" class="preview" width="1080" height="1350" role="img" aria-label="Export preview"></canvas>
+    <label class="field">Simulated share destination<select id="share-target">${[
+      'Files',
+      'Messages',
+      'Social app',
+    ]
+      .map(t => `<option ${t === shareTarget ? 'selected' : ''}>${t}</option>`)
+      .join('')}</select></label>
+    <div class="row"><button class="primary" id="simulate-share" ${
+      list.length ? '' : 'disabled'
+    }>Simulate share</button><button class="secondary" id="download-card" disabled>Download JPEG</button></div><p class="status" id="share-status" role="status"></p>`;
+        $$('[data-photo]').forEach(
+          b =>
+            (b.onclick = () => {
+              selectedPhoto = Number(b.dataset.photo);
+              renderShare();
+            }),
+        );
+        $$('[data-mode]').forEach(
+          b =>
+            (b.onclick = () => {
+              shareMode = b.dataset.mode;
+              renderShare();
+            }),
+        );
+        $('#share-recipe')?.addEventListener('change', e => {
+          selectedRecipe = e.target.value;
+          drawPreview();
+        });
+        $('#share-target').onchange = e => (shareTarget = e.target.value);
+        $('#simulate-share').onclick = () =>
+          ($('#share-status').textContent =
+            'Simulated share to ' +
+            shareTarget +
+            '. No message or post was sent.');
+        $('#download-card').onclick = downloadCard;
+        drawPreview();
+      }
+      function fitText(ctx, value, x, y, max) {
+        let s = String(value);
+        while (s.length > 1 && ctx.measureText(s).width > max)
+          s = s.slice(0, -1);
+        if (s !== String(value)) s = s.slice(0, -1) + '\u2026';
+        ctx.fillText(s, x, y);
+      }
+      function drawPreview() {
+        const version = ++drawVersion;
+        readyExport = false;
+        const canvas = $('#share-canvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d'),
+          r = all().find(x => x.id === selectedRecipe);
+        canvas.height = shareMode === 'card' && r ? 1350 : 1080;
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        $('#download-card').disabled = true;
+        const img = new Image();
+        img.onload = () => {
+          if (version !== drawVersion || !canvas.isConnected) return;
+          const ih = shareMode === 'card' && r ? 760 : 1080;
+          const scale = Math.max(1080 / img.width, ih / img.height),
+            w = img.width * scale,
+            h = img.height * scale;
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(0, 0, 1080, ih);
+          ctx.clip();
+          ctx.drawImage(img, (1080 - w) / 2, (ih - h) / 2, w, h);
+          ctx.restore();
+          if (shareMode === 'card' && r) {
+            ctx.fillStyle = '#525252';
+            ctx.font = '600 24px system-ui';
+            ctx.fillText('Recipe', 48, 812);
+            ctx.fillStyle = '#171717';
+            ctx.font = '700 56px system-ui';
+            fitText(ctx, r.name, 48, 879, 980);
+            ctx.fillStyle = '#454545';
+            ctx.font = '28px system-ui';
+            fitText(ctx, 'By ' + r.credit + ' · X-M5', 48, 925, 980);
+            ctx.strokeStyle = '#d4d4d4';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(48, 954);
+            ctx.lineTo(1032, 954);
+            ctx.stroke();
+            Object.entries(r.settings)
+              .slice(0, 6)
+              .forEach(([k, v], i) => {
+                const x = 48 + (i % 2) * 500,
+                  y = 1010 + Math.floor(i / 2) * 125;
+                ctx.fillStyle = '#454545';
+                ctx.font = '24px system-ui';
+                fitText(ctx, k, x, y, 470);
+                ctx.fillStyle = '#171717';
+                ctx.font = '600 30px system-ui';
+                fitText(ctx, v, x, y + 32, 470);
+              });
+          } else if (r) {
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 920, 1080, 160);
+            ctx.fillStyle = '#171717';
+            ctx.font = '700 44px system-ui';
+            fitText(ctx, r.name, 38, 982, 1000);
+            ctx.font = '24px system-ui';
+            fitText(ctx, 'By ' + r.credit + ' - Grain & Light', 38, 1023, 1000);
+          }
+          readyExport = true;
+          $('#download-card').disabled = false;
+        };
+        img.onerror = () => {
+          if (version === drawVersion && $('#share-status'))
+            $('#share-status').textContent = 'Could not load the demo image.';
+        };
+        img.src = asset(selectedPhoto);
+      }
+      function downloadCard() {
+        if (!readyExport) return;
+        try {
+          $('#share-canvas').toBlob(
+            blob => {
+              if (!blob) {
+                $('#share-status').textContent =
+                  'JPEG export is unavailable in this browser.';
+                return;
+              }
+              const url = URL.createObjectURL(blob),
+                a = document.createElement('a');
+              a.href = url;
+              a.download =
+                shareMode === 'card'
+                  ? 'grain-light-recipe-card.jpg'
+                  : 'grain-light-photo.jpg';
+              document.body.append(a);
+              a.click();
+              a.remove();
+              setTimeout(() => URL.revokeObjectURL(url), 1500);
+              $('#share-status').textContent =
+                'JPEG download prepared locally.';
+            },
+            'image/jpeg',
+            0.92,
+          );
+        } catch (e) {
+          $('#share-status').textContent = 'Export was blocked by the browser.';
+        }
+      }
+      renderIndex();
+      renderSaved();
+    </script>
+    <script src="directions.js"></script>
+  </body>
+</html>

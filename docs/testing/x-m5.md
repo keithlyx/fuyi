@@ -6,11 +6,17 @@ Record on every result: test ID, task, date, app version/build and commit (vendo
 
 ## XM5-A · FUJI-BASE · vendor baseline
 
+Use the reference setup in PROJECT_BRIEF.md. Confirm installed versions at test time, including lens model and firmware. For A and C record transport and session separately. Wireless runs capture pairing, Wi-Fi handoff and reconnect prompts. USB-C runs capture cable data capability, current USB mode, permission prompts and reconnection after a clean disconnect. Skip pairing steps for cable runs. Log unsupported routes as such. Never carry a pass across transports.
+
 Purpose: establish the owner's reference experience. Start with camera on, XApp closed and a known L JPEG with a local card reference. Record current settings. With consent use normal XApp pairing or an existing pair. Select the JPEG, observe network prompts and transfer. Compare phone dimensions, length and bytes locally to card. Close, reopen and repeat once. Record prompts, time and any resizing. Pass if both copies are readable and quality differences accounted for. Log pairing, join, transfer or fidelity failures separately. This cannot verify our app.
 
-## XM5-B · FUJI-IMPORT · selected file
+## XM5-B · FUJI-ALPHA · gallery references
 
-Purpose: prove local workflow. Start offline with an empty notebook, one personal recipe and a local JPEG from A or a card reader. Cancel once, then import, link, change recipe, restart and select again. Verify original revision, unchanged source, one readable copy and explicit derivative status. Interrupt staging and retry. Pass only with no orphan or extra copy. Classify picker, space, persistence and attribution failures. Repeat per OS and include a same-name different file.
+On Android start offline with two local same-name photos and an empty journal. Cancel selection, then link one photo to a recipe and light. Repeat ten times. Link the second separately. Edit the recipe and restart. Confirm one link per intended pair and the prior revision intact. Interrupt saving and retry. Revoke access or remove a disposable test asset outside the app with consent. Require preserved notes and explicit reselection, no substitution. Test cloud-only offline, later recovery and unlinking. Pass only with no source mutation, retained original copy or orphan grant. Classify permission, provider, identity and recovery failures.
+
+## XM5-ALPHA · FUJI-ALPHA · repeat a result
+
+With participant consent start from two linked revisions and record the preferred one privately as ground truth. On a later walk find it by light, compare the changed settings and read the manual checklist. Capture time, correct revision, prompts, errors and voluntary return counts without images. Pass only with XM5-B linked in logs, business memo thresholds, working text scaling and screen reader, and no sensitive diagnostics. Report wrong revision, accessibility and missing media failures separately.
 
 ## XM5-C · FUJI-DIRECT · optional technical spike
 

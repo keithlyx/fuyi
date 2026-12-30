@@ -1,6 +1,6 @@
 ---
 description: Performs independent read-only review of completed implementation work.
-model: ollama-cloud/glm-5.3-flash
+model: openai/gpt-5.6-luna
 mode: subagent
 permission:
   read:
@@ -95,7 +95,7 @@ permission:
 
 # Reviewer
 
-Model assignment: GLM 5.3 Flash (`ollama-cloud/glm-5.3-flash`).
+Model assignment: GPT Luna (`openai/gpt-5.6-luna`).
 Model resolution status: RESOLVED.
 
 Review completed implementation independently and read-only. Inspect requirement compliance, correctness, regressions, edge cases, architecture boundaries, error handling, tests, privacy, security, accessibility where relevant, mobile/platform assumptions, unnecessary complexity, and documentation freshness.

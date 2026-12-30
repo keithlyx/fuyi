@@ -1,0 +1,10 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <application>
+    <provider
+      android:name="com.ricohgrcompanion.GalleryTestProvider"
+      android:authorities="com.ricohgrcompanion.gallerytest"
+      android:exported="true"
+      android:grantUriPermissions="true"
+      android:process=":testprovider" />
+  </application>
+</manifest>

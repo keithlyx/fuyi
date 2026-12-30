@@ -1,0 +1,14 @@
+{
+  "task": "FUJI-DIRECTIONS",
+  "kind": "deterministic-verification",
+  "date": "2026-12-30",
+  "outcome": "PASS",
+  "commands": [
+    {
+      "command": "node prototypes/recipe-discovery/smoke.mjs (CHROME_PATH set to Edge)",
+      "exit": 0
+    }
+  ],
+  "observed": "360x740 Finder slider, Editions next issue, Proof sample change, opening a recipe, saving, import access and share preview per concept. Base gallery verifies fixture imports, draft review and actual JPEG download. Separate local CDP comparison at 1240x920 showed three panes, at 390x844 tab switching retained Finder frame 3.",
+  "limits": "Isolated headless Edge. No device or live social access."
+}

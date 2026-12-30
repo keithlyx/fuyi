@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Compare discovery designs · Grain & Light</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        background: #e7e8e9;
+        color: #17191b;
+        font: 14px/1.4 system-ui;
+        margin: 0 auto;
+        max-width: 1370px;
+        padding: 16px 24px;
+      }
+      header,
+      nav,
+      aside {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      h1 {
+        font-size: 20px;
+        letter-spacing: -0.8px;
+        margin: 0;
+      }
+      p {
+        margin: 0;
+        color: #50565d;
+      }
+      main {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 22px;
+      }
+      aside {
+        margin: 16px 0 10px;
+      }
+      a {
+        color: inherit;
+        font-size: 17px;
+        letter-spacing: -0.4px;
+        font-weight: 650;
+        text-decoration: none;
+      }
+      a:hover {
+        text-decoration: underline;
+      }
+      .hybrid-link {
+        padding: 10px 0;
+      }
+      .hybrid-link a {
+        display: inline-block;
+        background: #17191b;
+        color: #fff;
+        padding: 10px 15px;
+        border-radius: 24px;
+        font-size: 14px;
+      }
+      iframe {
+        display: block;
+        border: none;
+        width: 100%;
+        height: clamp(560px, calc(100dvh - 160px), 900px);
+        border-radius: 20px;
+        background: white;
+        box-shadow: 0 5px 16px #16233212;
+      }
+      section p {
+        font-size: 13px;
+        margin-top: 10px;
+      }
+      nav {
+        display: none;
+      }
+      button {
+        font: inherit;
+        font-weight: 600;
+        color: inherit;
+        border: 0;
+        padding: 10px 14px;
+        background: transparent;
+        border-radius: 26px;
+        cursor: pointer;
+      }
+      button[aria-pressed='true'] {
+        color: white;
+        background: #181a1f;
+      }
+      footer {
+        margin-top: 16px;
+        font-size: 12px;
+        color: #50565d;
+      }
+      footer a {
+        font: inherit;
+        text-decoration: underline;
+      }
+      @media (max-width: 999px) {
+        body {
+          max-width: 520px;
+          padding: 0;
+        }
+        header,
+        aside {
+          display: none;
+        }
+        main {
+          display: block;
+        }
+        nav {
+          display: flex;
+          height: 52px;
+          justify-content: center;
+          gap: 2px;
+        }
+        section:not(.visible) {
+          display: none;
+        }
+        iframe {
+          height: calc(100dvh - 114px);
+          border-radius: 0;
+        }
+        footer,
+        section p {
+          padding: 4px 12px;
+        }
+        .hybrid-link {
+          text-align: center;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Grain &amp; Light</h1>
+      <p>
+        Try finding a look, saving its recipe and sharing a photo in each
+        design.
+      </p>
+    </header>
+    <nav aria-label="Design">
+      <button aria-pressed="true">Finder</button
+      ><button aria-pressed="false">Editions</button
+      ><button aria-pressed="false">Proof</button>
+    </nav>
+    <div class="hybrid-link">
+      <a href="./index.html?concept=hybrid">Try the animated mix ↗</a>
+    </div>
+    <main></main>
+    <footer>
+      Browser prototypes · Fictional recipes · Saves stay separate · Links and
+      screenshot recognition are simulated · <a href="./">Original gallery</a>
+      <details>
+        <summary>Design references and tradeoffs</summary>
+        <p>
+          <a
+            href="https://fujixweekly.com/2024/05/31/introducing-discover-recipes-fuji-x-weekly-app-update/"
+            >Fuji X Weekly</a
+          >
+          already lets photographers open a recipe from a grid. Each design
+          tests a different reason to switch.
+        </p>
+        <p>
+          <a href="https://www.lux.camera/introducing-halide/">Halide</a> uses
+          gestures like camera dials. Finder tests whether a thumb scale makes
+          it easier to scan one image at a time, at the cost of seeing fewer
+          large photos together.
+        </p>
+        <p>
+          <a href="https://www.vsco.co/features/curation">VSCO</a> curates
+          community photographs. Editions tests whether a photographer’s second
+          recipe is easier to discover in a short story. New stories require
+          ongoing editing.
+        </p>
+        <p>
+          <a href="https://darkroom.co/help/edit/compare">Darkroom</a> compares
+          an original with an edit. Proof applies the two-up layout to
+          independent samples and lists only differing settings. It cannot
+          isolate their visual effects.
+        </p>
+      </details>
+    </footer>
+    <script>
+      const concepts = [
+        [
+          'finder',
+          'Finder',
+          'Drag the scale to scan frames. Tap the photo for settings.',
+        ],
+        [
+          'edition',
+          'Editions',
+          'Page through photo essays with the arrows or swipe.',
+        ],
+        [
+          'pair',
+          'Proof',
+          'Tap A or B, then choose a replacement from the strip.',
+        ],
+      ];
+      document.querySelector('main').innerHTML = concepts
+        .map(
+          ([key, name, desc], i) =>
+            `<section class="${
+              i ? '' : 'visible'
+            }"><aside><a href="./index.html?concept=${key}">${name} ↗</a></aside><iframe title="${name}" src="./index.html?concept=${key}"></iframe><p>${desc}</p></section>`,
+        )
+        .join('');
+      const buttons = document.querySelectorAll('button'),
+        views = document.querySelectorAll('section');
+      buttons.forEach(
+        (button, i) =>
+          (button.onclick = () =>
+            buttons.forEach((b, j) => {
+              b.setAttribute('aria-pressed', i === j);
+              views[j].classList.toggle('visible', i === j);
+            })),
+      );
+    </script>
+  </body>
+</html>

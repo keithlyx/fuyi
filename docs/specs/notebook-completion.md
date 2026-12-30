@@ -1,0 +1,16 @@
+# Completing the offline notebook
+
+## The next shoot
+
+An X-M5 owner can start with a recipe or a JPEG, find a prior example by light, and take the corresponding settings back to the camera. Compared with a gallery and notes, the advantage to test is faster correct recall after accounting for entry time. The existing business memo sets the pilot targets. Public recipe collections and camera writing are already advertised by [FUJISTYLE](https://www.fujistyleapp.com/). Our hypothesis is about retrieval of the photographer’s own revisions and results. It needs a hands-on comparison.
+
+| Gap                      | Acceptance                                                                                                                                                                                                                                                                                                              |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| First use and repeat use | Explain the next action on empty screens. Search recipes by name, show latest revision context and surface exact saved-light checklists from the Recipes screen.                                                                                                                                                        |
+| Finding photos           | Field notes shows a bounded page of aspect-fit previews with light and attributed revision. Search by light, recipe name or observation and open exactly the linked revision. Notes and links remain usable when the asset is unavailable.                                                                              |
+| Manual reuse             | Open a revision's checklist directly from its detail screen. Preserve explicit unknowns, prior revisions and simulation dial guidance.                                                                                                                                                                                  |
+| Recipe entry             | Add typed grain roughness and size, Color Chrome Effect, Color Chrome FX Blue and Kelvin using the [X-M5 manual](https://fujifilm-dsc.com/en/manual/x-m5/menu_shooting/image_quality_setting/). Offer accessible simulation and white balance choices while preserving historical inputs. Unset options remain unknown. |
+
+Preview through the gallery adapter, cap simultaneous work, discard previews on backgrounding and keep the existing explicit link and relink flow. Preserve previous metadata documents and compare new fields across revisions. No photo copy, native dependencies or network service.
+
+Defer portable backup and restore to a separate data-safety slice before release. A portable format needs lossless recipe history and a relink path without exposing device-local identifiers. Physical phone and camera validation, native iOS verification and paid launch each need their own evidence. Stop expanding the feature set if the pilot misses the recall and time targets.

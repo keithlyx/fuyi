@@ -1,0 +1,16 @@
+{
+  "task": "FUJI-NOTEBOOK",
+  "kind": "emulator-verification",
+  "date": "2026-12-29",
+  "outcome": "PASS",
+  "device": "Pixel 10 Android 17 x86_64 AVD, emulator-5554",
+  "apk_sha256": "179471670ae85f2e510e304833a154e8779459ef674bc2e75577166eecb397cf",
+  "checks": [
+    "Installed and verified the exact debug APK hash",
+    "Opened New recipe from Recipes",
+    "Used Android Back to return",
+    "Opened Field notes and returned to Recipes",
+    "Captured the final Recipes screen"
+  ],
+  "limitations": "Navigation smoke only. Physical phone and camera testing, real gallery access and product pilot remain unverified."
+}

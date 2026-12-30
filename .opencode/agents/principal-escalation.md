@@ -3,6 +3,7 @@ description: Emergency-only advisory escalation for unresolved architecture-crit
 model: openai/gpt-6-astra
 mode: subagent
 hidden: true
+disable: true
 permission:
   read:
     "*": allow

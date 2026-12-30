@@ -1,3 +1,8 @@
-# X-M5 planning package
+# Owner review sequence
 
-Start with [the proposed product and release decision](prd.md), then [research](../research/x-m5.md), [capabilities](../research/capability-matrix.md), [architecture](../architecture/overview.md), [risks](../risk-register.md), [test cards](../testing/x-m5.md) and [work order](../../tasks/roadmap.md). All are planning proposals.
+1. [Business case and stop rules](business.md)
+2. [Android alpha and journeys](prd.md)
+3. [Camera feasibility](../research/x-m5.md) and [evidence matrix](../research/capability-matrix.md)
+4. [Gallery architecture](../architecture/overview.md), [risk register](../risk-register.md) and [tests](../testing/x-m5.md)
+5. [Roadmap](../../tasks/roadmap.md) and [review findings](../../tasks/evidence/gallery-review.md)
+6. [Implementation blueprint](../specs/build.md)

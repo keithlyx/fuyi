@@ -4,7 +4,7 @@ For X-M5 use JSON under tasks/evidence/ with fields test_id, task, commit,
 build, camera, firmware, phone, os, date, steps, expected, actual, logs,
 outcome, follow_up. Use UNKNOWN when omitted. Only XM5-A can use N/A for
 the vendor commit. Attach hardware_result to the task, never reuse vendor
-evidence for the experimental path. ALPHA uses a distinct XM5-ALPHA record
+evidence for the experimental path. ALPHA links the XM5-B device record and uses a distinct XM5-ALPHA record
 summarizing the PRD walkthrough with per-platform runs linked in logs.
 Archive superseded results with their original IDs and preserve references.
 

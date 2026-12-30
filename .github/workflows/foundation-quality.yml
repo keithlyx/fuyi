@@ -35,6 +35,9 @@ jobs:
       - name: Validate planning and evidence boundaries
         run: npm run check:plan
 
+      - name: Validate architecture boundaries
+        run: npm run check:architecture
+
       - name: Format check
         run: npm run format:check
 

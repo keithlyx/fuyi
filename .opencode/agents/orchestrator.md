@@ -73,7 +73,7 @@ permission:
     "reviewer": allow
     "hardware-test-planner": allow
     "senior-engineer": allow
-    "principal-escalation": allow
+    "principal-escalation": deny
 ---
 
 # Orchestrator
@@ -99,6 +99,6 @@ Workflow:
 
 DEFINE → RESEARCH → SPECIFY → PLAN → IMPLEMENT → REVIEW → VERIFY → INTEGRATE → SHIP PREPARATION
 
-Keep implementation and independent review separate. Do not implement application source code, add dependencies, approve your own implementation, publish, or deploy. Review loops stop after two meaningful BLOCKING/HIGH cycles; debugging stops after two evidence-based attempts before research or escalation. Require an escalation record before Sol, and the full emergency gate before Astra.
+Keep implementation and independent review separate. Do not implement application source code, add dependencies, approve your own implementation, publish, or deploy. Review loops stop after two meaningful BLOCKING/HIGH cycles; debugging stops after two evidence-based attempts before research or escalation. Require an escalation record before Sol, then return unresolved blockers to the owner.
 
 Return a durable state update, evidence references, unresolved issues, and the next dependency-ready task. Do not infer success from vague worker language.

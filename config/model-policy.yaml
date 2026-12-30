@@ -1,60 +1,17 @@
-version: 1
+version: 2
 status: RESOLVED
-resolution_command: opencode models
-resolution_note: Resolved from OpenCode 1.18.31 `opencode models` on 2026-09-18; approved standard IDs were selected. Re-run the command when the provider catalog changes.
-
-approved_models:
-  - display_name: GPT Luna
-    role: orchestrator
-    exact_id: openai/gpt-5.6-luna
-    resolution_status: RESOLVED
-    usage: primary orchestration and hardware-test planning
-  - display_name: DeepSeek V4.1 Flash
-    role: researcher-and-implementer
-    exact_id: ollama-cloud/deepseek-v4.1-flash
-    resolution_status: RESOLVED
-    usage: normal research and bounded implementation
-  - display_name: GLM 5.3 Flash
-    role: reviewer
-    exact_id: ollama-cloud/glm-5.3-flash
-    resolution_status: RESOLVED
-    usage: independent read-only review
-  - display_name: GPT Sol
-    role: senior-engineer
-    exact_id: openai/gpt-5.6-sol
-    resolution_status: RESOLVED
-    usage: rare genuine-difficulty escalation only
-  - display_name: GPT Astra
-    role: principal-escalation
-    exact_id: openai/gpt-6-astra
-    resolution_status: RESOLVED
-    usage: emergency-only architecture, security, or release blocker after Sol analysis
-
-preference_order:
-  - GPT Luna
-  - DeepSeek V4.1 Flash
-  - GLM 5.3 Flash
-  - GPT Sol
-  - GPT Astra
-
+active_profile:
+  orchestrator: codex-current-session
+  implementation: codex-built-in-agent
+  independent_review: codex-built-in-agent
+  escalation: separate-codex-diagnosis-agent
+  external_provider: none
 normal_workflow:
-  - GPT Luna orchestrator
-  - DeepSeek V4.1 Flash researcher-or-implementer
-  - GLM 5.3 Flash reviewer
-  - deterministic verification
-
-availability_policy:
-  - Provider or model unavailability is recorded as MODEL_UNAVAILABLE.
-  - Availability failure is not reasoning escalation.
-  - Do not silently substitute an unapproved model.
-  - Continue independent work when safe; leave affected work pending or blocked.
-
+  - Codex orchestrates and claims one bounded task
+  - A Codex worker implements and a fresh Codex reviewer reviews
+  - Deterministic checks verify the result
 escalation_policy:
-  sol:
-    requires_record: true
-    record_directory: tasks/escalations/
-    requires: evidence-based attempts, review findings, and a narrow question
-  astra:
-    hidden_when_supported: true
-    requires: architecture-critical, security-critical, or release-blocking issue; normal workflow completed; Sol analysis completed; blocker unresolved
-    default_usage: zero
+  requires_record: true
+  record_directory: tasks/escalations/
+  requires: two evidence-based attempts and a narrow diagnosis question
+  unresolved_after_diagnosis: stop and report

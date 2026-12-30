@@ -1,5 +1,6 @@
 # Never format generated, vendored, or platform-native output.
 node_modules/
+.gradle-local/
 .opencode/
 config/
 coverage/

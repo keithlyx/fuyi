@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Photo Notebook · Concept studio</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #171a18;
+        --panel: #232724;
+        --line: #383e38;
+        --ink: #f1eee4;
+        --muted: #a9afa5;
+        --accent: #d4e69b;
+        --paper: #ede9dc;
+        --radius: 18px;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI',
+          sans-serif;
+      }
+      button {
+        font: inherit;
+        color: inherit;
+        cursor: pointer;
+      }
+      button:focus-visible,
+      input:focus-visible {
+        outline: 3px solid var(--accent);
+        outline-offset: 4px;
+      }
+      button {
+        border: 0;
+        background: none;
+      }
+      button:disabled {
+        opacity: 0.45;
+        cursor: default;
+      }
+      .shell {
+        max-width: 1440px;
+        margin: auto;
+        padding: 0 18px 48px;
+      }
+      .top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 18px 0;
+        border-bottom: 1px solid var(--line);
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 700;
+        letter-spacing: -0.04em;
+        font-size: 20px;
+      }
+      .mark {
+        width: 33px;
+        height: 33px;
+        border: 1px solid var(--accent);
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        color: var(--accent);
+      }
+      .mark svg {
+        width: 22px;
+      }
+      .studio {
+        font-size: 10px;
+        color: var(--muted);
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        display: none;
+      }
+      .tools {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+      }
+      .reset,
+      .back {
+        border: 1px solid var(--line);
+        border-radius: 30px;
+        padding: 9px 14px;
+        font-size: 13px;
+      }
+      .switch {
+        display: flex;
+        gap: 3px;
+        padding: 4px;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        margin: 18px 0 0;
+        width: 100%;
+        background: #202420;
+      }
+      .switch button {
+        flex: 1;
+        border-radius: 10px;
+        padding: 10px 8px;
+        font-size: 13px;
+        font-weight: 650;
+        color: var(--muted);
+      }
+      .switch button[aria-pressed='true'] {
+        background: var(--accent);
+        color: #20261b;
+      }
+      .hero {
+        padding: 30px 0 22px;
+        display: flex;
+        align-items: end;
+        justify-content: space-between;
+        gap: 20px;
+      }
+      .eyebrow {
+        color: var(--accent);
+        font-size: 11px;
+        letter-spacing: 0.17em;
+        text-transform: uppercase;
+        font-weight: 700;
+      }
+      .hero h1,
+      .detail h1 {
+        font-family: Georgia, 'Times New Roman', serif;
+        font-weight: 400;
+        letter-spacing: -0.055em;
+        line-height: 1.02;
+        margin: 9px 0 8px;
+        font-size: clamp(40px, 7vw, 84px);
+      }
+      .hero p,
+      .detail p {
+        color: var(--muted);
+        margin: 0;
+        line-height: 1.5;
+        font-size: 15px;
+      }
+      .count {
+        color: var(--muted);
+        font-size: 13px;
+        white-space: nowrap;
+        display: none;
+      }
+      .filters {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        padding: 4px 1px 16px;
+      }
+      .chip {
+        border: 1px solid var(--line);
+        border-radius: 30px;
+        padding: 8px 14px;
+        white-space: nowrap;
+        font-size: 13px;
+        color: var(--muted);
+      }
+      .chip[aria-pressed='true'] {
+        color: #22291d;
+        background: var(--accent);
+        border-color: var(--accent);
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 22px 16px;
+      }
+      .tile {
+        display: block;
+        text-align: left;
+        padding: 0;
+        min-width: 0;
+        width: 100%;
+        border-radius: var(--radius);
+      }
+      .photo {
+        position: relative;
+        overflow: hidden;
+        isolation: isolate;
+        background: #343d34 center/cover no-repeat;
+        border-radius: var(--radius);
+        aspect-ratio: 4/3;
+      }
+      .photo img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      .tile .photo {
+        transition: filter 0.2s, transform 0.2s;
+      }
+      .tile:hover .photo,
+      .category:hover .photo {
+        filter: brightness(1.08);
+      }
+      .badge {
+        position: absolute;
+        top: 12px;
+        left: 12px;
+        background: #171c18d9;
+        color: #f5f1e5;
+        border: 1px solid #ffffff32;
+        border-radius: 30px;
+        padding: 6px 10px;
+        font-size: 12px;
+        z-index: 2;
+        backdrop-filter: blur(8px);
+      }
+      .tile-meta {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        align-items: start;
+        padding: 11px 2px 0;
+      }
+      .tile h2,
+      .category h2 {
+        font-size: 19px;
+        letter-spacing: -0.035em;
+        margin: 0;
+        font-weight: 650;
+      }
+      .sub {
+        font-size: 13px;
+        color: var(--muted);
+        margin: 4px 0 0;
+      }
+      .arrow {
+        color: var(--accent);
+        font-size: 20px;
+      }
+      .categories {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 14px;
+      }
+      .category {
+        position: relative;
+        padding: 0;
+        text-align: left;
+        min-width: 0;
+        border-radius: var(--radius);
+      }
+      .category .photo {
+        aspect-ratio: 1.65;
+      }
+      .category .photo:after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(180deg, #0000 20%, #10150de0 100%);
+        pointer-events: none;
+      }
+      .cat-label {
+        position: absolute;
+        bottom: 18px;
+        left: 18px;
+        right: 18px;
+        z-index: 2;
+        display: flex;
+        justify-content: space-between;
+        align-items: end;
+      }
+      .category h2 {
+        font-family: Georgia, serif;
+        font-weight: 400;
+        font-size: clamp(27px, 4vw, 46px);
+        line-height: 1;
+      }
+      .category .sub {
+        color: #e0e1d4;
+      }
+      .cat-index {
+        position: absolute;
+        top: 14px;
+        left: 16px;
+        z-index: 2;
+        font-size: 11px;
+        letter-spacing: 0.14em;
+        color: white;
+        background: #172019aa;
+        border-radius: 20px;
+        padding: 6px 9px;
+      }
+      .crumb {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        margin: 18px 0 0;
+      }
+      .detail {
+        display: grid;
+        gap: 22px;
+        margin-top: 22px;
+      }
+      .detail .photo {
+        aspect-ratio: 4/3;
+      }
+      .sheet {
+        background: var(--paper);
+        color: #22271f;
+        border-radius: var(--radius);
+        padding: 22px;
+      }
+      .sheet .eyebrow {
+        color: #536335;
+      }
+      .sheet h2 {
+        font-family: Georgia, serif;
+        font-weight: 400;
+        letter-spacing: -0.04em;
+        font-size: 32px;
+        margin: 6px 0 12px;
+      }
+      .sheet p {
+        color: #52594d;
+      }
+      .revision {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin: 14px 0;
+      }
+      .revision button {
+        border: 1px solid #a9ad9d;
+        border-radius: 24px;
+        padding: 8px 13px;
+        font-size: 13px;
+      }
+      .revision button[aria-pressed='true'] {
+        background: #303c28;
+        color: #fff;
+        border-color: #303c28;
+      }
+      .checklist {
+        display: grid;
+        margin: 12px 0 0;
+      }
+      .check {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        padding: 12px 0;
+        border-top: 1px solid #c8c8b9;
+        font-size: 14px;
+      }
+      .check input {
+        width: 19px;
+        height: 19px;
+        accent-color: #425a32;
+        flex: none;
+      }
+      .check span {
+        flex: 1;
+      }
+      .check strong {
+        font-weight: 650;
+      }
+      .sheet input:focus-visible,
+      .sheet button:focus-visible {
+        outline-color: #4d6535;
+      }
+      .progress {
+        font-size: 12px;
+        color: #515b48;
+        margin-top: 12px;
+      }
+      .favorite {
+        border: 1px solid var(--line);
+        border-radius: 25px;
+        padding: 8px 12px;
+        font-size: 13px;
+        margin-top: 12px;
+      }
+      .favorite[aria-pressed='true'] {
+        background: var(--accent);
+        color: #22291d;
+      }
+      .empty {
+        padding: 35px 0;
+        color: var(--muted);
+      }
+      [hidden] {
+        display: none !important;
+      }
+      @media (min-width: 620px) {
+        .shell {
+          padding: 0 32px 64px;
+        }
+        .studio,
+        .count {
+          display: block;
+        }
+        .switch {
+          width: max-content;
+          margin-top: 22px;
+        }
+        .switch button {
+          padding: 10px 20px;
+        }
+        .grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .categories {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .category .photo {
+          aspect-ratio: 1.35;
+        }
+        .hero {
+          padding: 36px 0 24px;
+        }
+      }
+      @media (min-width: 1000px) {
+        .shell {
+          padding: 0 48px 72px;
+        }
+        .grid {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          gap: 28px 20px;
+        }
+        .categories {
+          grid-template-columns: 1.3fr 1fr 1fr;
+        }
+        .category .photo {
+          aspect-ratio: 1.12;
+        }
+        .detail {
+          grid-template-columns: 1.35fr 1fr;
+          align-items: start;
+        }
+        .detail .photo {
+          aspect-ratio: 4/3;
+        }
+        .top {
+          padding: 22px 0;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          transition: none !important;
+          scroll-behavior: auto !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <header class="top">
+        <div class="brand">
+          <span class="mark" aria-hidden="true"
+            ><svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.4"
+            >
+              <circle cx="12" cy="12" r="8" />
+              <path d="M12 4 8 12l4 8m8-8-8-4-8 4m8-4 4 8" /></svg></span
+          >Photo Notebook
+        </div>
+        <span class="studio">Concept studio</span>
+        <div class="tools"><button class="reset" id="reset">Reset</button></div>
+      </header>
+      <nav class="switch" aria-label="Compare concepts">
+        <button data-mode="gallery" aria-pressed="true">Photo first</button
+        ><button data-mode="light" aria-pressed="false">Light first</button>
+      </nav>
+      <main id="main" tabindex="-1"></main>
+    </div>
+    <script>
+      const photos = [
+        {
+          id: 1,
+          title: 'Green tiled shopfront',
+          light: 'Open shade',
+          scene: 'arcade',
+          favorite: true,
+          recipe: 'Quiet Chrome',
+          linkedRevision: 2,
+          latest: 3,
+        },
+        {
+          id: 2,
+          title: 'Cafe window',
+          light: 'Open shade',
+          scene: 'cafe',
+          recipe: 'Quiet Chrome',
+          linkedRevision: 2,
+          latest: 2,
+        },
+        {
+          id: 3,
+          title: 'Sunlit corner',
+          light: 'Direct sun',
+          scene: 'sun',
+          recipe: 'Warm Street',
+          linkedRevision: 2,
+          latest: 2,
+        },
+        {
+          id: 4,
+          title: 'Fern wall',
+          light: 'Open shade',
+          scene: 'fern',
+          recipe: 'Quiet Chrome',
+          linkedRevision: 2,
+          latest: 2,
+        },
+        {
+          id: 5,
+          title: 'Wet asphalt',
+          light: 'Blue hour',
+          scene: 'asphalt',
+          recipe: 'Night Slate',
+          linkedRevision: 2,
+          latest: 2,
+        },
+        {
+          id: 6,
+          title: 'Blue shutters',
+          light: 'Blue hour',
+          scene: 'shutters',
+          recipe: 'Night Slate',
+          linkedRevision: 1,
+          latest: 2,
+        },
+      ];
+      const lights = ['Open shade', 'Direct sun', 'Blue hour'];
+      const settings = {
+        'Quiet Chrome': {
+          2: [
+            ['Film simulation', 'Classic Chrome'],
+            ['Dynamic range', 'DR200'],
+            ['White balance', 'Daylight'],
+            ['Highlight', '−1'],
+            ['Shadow', '+1'],
+            ['Color', '−2'],
+          ],
+          3: [
+            ['Film simulation', 'Classic Chrome'],
+            ['Dynamic range', 'DR400'],
+            ['White balance', 'Daylight'],
+            ['Highlight', '−2'],
+            ['Shadow', '+1'],
+            ['Color', '−1'],
+          ],
+        },
+        'Warm Street': {
+          2: [
+            ['Film simulation', 'PRO Neg. Hi'],
+            ['Dynamic range', 'DR200'],
+            ['White balance', 'Daylight'],
+            ['Highlight', '−1'],
+            ['Shadow', '0'],
+            ['Color', '+1'],
+          ],
+        },
+        'Night Slate': {
+          1: [
+            ['Film simulation', 'Classic Negative'],
+            ['Dynamic range', 'DR100'],
+            ['White balance', 'Auto'],
+            ['Highlight', '0'],
+            ['Shadow', '+1'],
+            ['Color', '−2'],
+          ],
+          2: [
+            ['Film simulation', 'Classic Negative'],
+            ['Dynamic range', 'DR200'],
+            ['White balance', 'Auto'],
+            ['Highlight', '−1'],
+            ['Shadow', '−1'],
+            ['Color', '−1'],
+          ],
+        },
+      };
+      let mode = 'gallery',
+        filter = 'All',
+        category = null,
+        selected = null,
+        revision = null,
+        checklistOpen = false,
+        favorites = new Set([1]),
+        checks = {};
+      const main = document.querySelector('#main');
+      const esc = s =>
+        String(s).replace(
+          /[&<>"']/g,
+          c =>
+            ({
+              '&': '&amp;',
+              '<': '&lt;',
+              '>': '&gt;',
+              '"': '&quot;',
+              "'": '&#39;',
+            }[c]),
+        );
+      function artwork(scene) {
+        const palettes = {
+          arcade: ['#486b53', '#a7a58a'],
+          cafe: ['#785942', '#c2a783'],
+          sun: ['#d2a45f', '#e4cb91'],
+          fern: ['#344e38', '#788960'],
+          asphalt: ['#293b54', '#627f98'],
+          shutters: ['#375d78', '#7895a4'],
+        };
+        const [a, b] = palettes[scene];
+        let shapes = '';
+        if (scene === 'arcade') {
+          shapes =
+            '<path d="M45 63H595V320H45Z" fill="#304c38"/><path d="M45 63H595V320H45Z" fill="url(#tiles)"/><path d="M100 320V156Q100 93 180 93T260 156V320M340 320V156Q340 93 420 93T500 156V320" fill="#26342c" stroke="#a4a48a" stroke-width="13"/><path d="M180 108V315M420 108V315M105 206H255M345 206H495" stroke="#77856b" stroke-width="5"/><path d="M35 58H605V78H35Z" fill="#293d30"/>';
+        } else if (scene === 'cafe') {
+          shapes =
+            '<path d="M32 55H608V325H32Z" fill="#83654b"/><path d="M75 91H565V278H75Z" fill="#333d35" stroke="#b29b72" stroke-width="12"/><path d="M195 94V275M320 94V275M445 94V275M75 211H565" stroke="#9d8869" stroke-width="7"/><path d="M86 100 185 100 99 205H85ZM335 100H406L330 197Z" fill="#a3aa8d" opacity=".35"/><path d="M25 57H615L590 92H50Z" fill="#45382c"/>';
+        } else if (scene === 'sun') {
+          shapes =
+            '<path d="M0 80 315 26 315 335 0 345Z" fill="#c79955"/><path d="M315 26 640 96V345L315 335Z" fill="#e1c088"/><path d="M37 141 270 100V245L37 279Z" fill="#675d45"/><path d="M362 104 593 151V256L362 220Z" fill="#9e8154"/><path d="M315 26 410 335 315 335Z" fill="#ad874b" opacity=".6"/>';
+        } else if (scene === 'fern') {
+          shapes = '<path d="M0 0H640V360H0Z" fill="#354738"/>';
+          for (let i = 0; i < 19; i++) {
+            let x = (i * 83) % 650,
+              y = 120 + ((i * 47) % 245);
+            shapes +=
+              '<g transform="translate(' +
+              x +
+              ' ' +
+              y +
+              ') rotate(' +
+              ((i % 5) - 2) * 19 +
+              ')"><path d="M0 30Q-22 -40 4 -105" fill="none" stroke="#a3a879" stroke-width="3"/>';
+            for (let j = 0; j < 8; j++) {
+              let yy = 18 - j * 13;
+              shapes +=
+                '<path d="M-7 ' +
+                yy +
+                'q-25 -20 -37 -15q12 20 37 20 M-7 ' +
+                yy +
+                'q23 -22 38 -20q-11 19 -38 24" fill="' +
+                (j % 2 ? '#71875a' : '#87976a') +
+                '"/>';
+            }
+            shapes += '</g>';
+          }
+        } else if (scene === 'asphalt') {
+          shapes =
+            '<path d="M0 77H640V360H0Z" fill="#303e50"/><path d="M0 100 640 82 640 105 0 129Z" fill="#536579"/><path d="M65 360 260 112 292 111 188 360Z" fill="#637a8d" opacity=".7"/><path d="M375 360 390 110 410 107 465 360Z" fill="#81909b" opacity=".45"/><path d="M0 240 640 170M0 300 640 219" stroke="#73899a" opacity=".4" stroke-width="4"/>';
+        } else {
+          shapes =
+            '<path d="M35 48H605V330H35Z" fill="#344d60"/><path d="M65 78H307V310H65ZM333 78H575V310H333Z" fill="#456d87" stroke="#263e50" stroke-width="10"/>';
+          for (let y = 90; y < 310; y += 13)
+            shapes +=
+              '<path d="M70 ' +
+              y +
+              'H302M338 ' +
+              y +
+              'H570" stroke="#7191a5" stroke-width="4" opacity=".75"/>';
+        }
+        return (
+          '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="base" x2=".8" y2="1"><stop stop-color="' +
+          b +
+          '"/><stop offset="1" stop-color="' +
+          a +
+          '"/></linearGradient><pattern id="tiles" width="23" height="13" patternUnits="userSpaceOnUse"><path d="M0 0H23V13H0Z" fill="#557653" stroke="#829175" stroke-width="1"/></pattern></defs><path fill="url(#base)" d="M0 0H640V360H0Z"/>' +
+          shapes +
+          '<path d="M0 320Q220 307 640 330V360H0Z" fill="#252b26" opacity=".38"/></svg>'
+        );
+      }
+      function photo(p, badge = '') {
+        const bg = 'data:image/svg+xml,' + encodeURIComponent(artwork(p.scene));
+        return (
+          '<div class="photo" style="background-image:url(&quot;' +
+          bg +
+          '&quot;)"><img src="assets/frame-' +
+          p.id +
+          '.jpg" alt="" onerror="this.remove()">' +
+          (badge ? '<span class="badge">' + badge + '</span>' : '') +
+          '</div>'
+        );
+      }
+      function hero(k, title, desc, n) {
+        return (
+          '<section class="hero"><div><div class="eyebrow">' +
+          k +
+          '</div><h1>' +
+          title +
+          '</h1><p>' +
+          desc +
+          '</p></div><span class="count">' +
+          n +
+          '</span></section>'
+        );
+      }
+      function tile(p) {
+        return (
+          '<button class="tile" data-photo="' +
+          p.id +
+          '" aria-label="Open ' +
+          esc(p.title) +
+          '">' +
+          photo(p, favorites.has(p.id) ? '★ Favorite' : '') +
+          '<div class="tile-meta"><div><h2>' +
+          esc(p.title) +
+          '</h2><div class="sub">' +
+          p.light +
+          ' · ' +
+          p.recipe +
+          ' v' +
+          p.linkedRevision +
+          ' · Linked' +
+          '</div></div><span class="arrow" aria-hidden="true">↗</span></div></button>'
+        );
+      }
+      function gallery() {
+        const options = ['All', ...lights, 'Favorites'];
+        const visible = photos.filter(
+          p =>
+            filter === 'All' ||
+            p.light === filter ||
+            (filter === 'Favorites' && favorites.has(p.id)),
+        );
+        return (
+          hero(
+            '01 / Photo first',
+            'Photo library',
+            'Find a frame, then recall its settings.',
+            visible.length + ' frames',
+          ) +
+          '<div class="filters" aria-label="Filter photos">' +
+          options
+            .map(
+              x =>
+                '<button class="chip" data-filter="' +
+                x +
+                '" aria-pressed="' +
+                (filter === x) +
+                '">' +
+                x +
+                '</button>',
+            )
+            .join('') +
+          '</div>' +
+          (visible.length
+            ? '<div class="grid">' + visible.map(tile).join('') + '</div>'
+            : '<p class="empty">No photos in this view.</p>')
+        );
+      }
+      function light() {
+        if (category) {
+          const list = photos.filter(p => p.light === category);
+          return (
+            '<div class="crumb"><button class="back" data-back>← All light</button></div>' +
+            hero(
+              '02 / Light first',
+              category,
+              'Explore frames in this light.',
+              list.length + ' frames',
+            ) +
+            '<div class="grid">' +
+            list.map(tile).join('') +
+            '</div>'
+          );
+        }
+        return (
+          hero(
+            '02 / Light first',
+            'Browse by light',
+            'Choose the conditions you’re shooting in.',
+            lights.length + ' categories',
+          ) +
+          '<div class="categories">' +
+          lights
+            .map((l, i) => {
+              let ps = photos.filter(p => p.light === l);
+              return (
+                '<button class="category" data-category="' +
+                l +
+                '">' +
+                photo(ps[0]) +
+                '<span class="cat-index">0' +
+                (i + 1) +
+                '</span><span class="cat-label"><span><h2>' +
+                l +
+                '</h2><div class="sub">' +
+                ps.length +
+                (ps.length === 1 ? ' frame' : ' frames') +
+                '</div></span><span class="arrow" aria-hidden="true">↗</span></span></button>'
+              );
+            })
+            .join('') +
+          '</div>'
+        );
+      }
+      function detail() {
+        const p = photos.find(x => x.id === selected),
+          key = p.id + ':' + revision;
+        const rows = settings[p.recipe][revision],
+          checked = checks[key] || new Set();
+        const linked = revision === p.linkedRevision;
+        return (
+          '<div class="crumb"><button class="back" data-back>← Back</button></div>' +
+          '<section class="hero"><div><div class="eyebrow">' +
+          p.light +
+          ' / Frame 0' +
+          p.id +
+          '</div><h1>' +
+          esc(p.title) +
+          '</h1><button class="favorite" data-favorite aria-pressed="' +
+          favorites.has(p.id) +
+          '">' +
+          (favorites.has(p.id) ? '★ Favorited' : '☆ Add favorite') +
+          '</button></div></section>' +
+          '<div class="detail"><div>' +
+          photo(p) +
+          '</div><section class="sheet"><div class="eyebrow">Recipe attribution</div><h2>' +
+          p.recipe +
+          '</h2><p>Linked to this frame · v' +
+          p.linkedRevision +
+          '</p><div class="revision" aria-label="Recipe revision"><button data-revision="' +
+          p.linkedRevision +
+          '" aria-pressed="' +
+          linked +
+          '">v' +
+          p.linkedRevision +
+          ' · Linked</button>' +
+          (p.latest !== p.linkedRevision
+            ? '<button data-revision="' +
+              p.latest +
+              '" aria-pressed="' +
+              !linked +
+              '">v' +
+              p.latest +
+              ' · Latest</button>'
+            : '') +
+          '</div><button class="back" data-use>' +
+          (linked ? 'Use linked revision' : 'Use latest revision') +
+          '</button>' +
+          (checklistOpen
+            ? '<div style="margin-top:22px"><div class="eyebrow">Settings checklist · v' +
+              revision +
+              '</div><div class="checklist">' +
+              rows
+                .map(
+                  ([name, value], i) =>
+                    '<label class="check"><input type="checkbox" data-check="' +
+                    i +
+                    '" ' +
+                    (checked.has(i) ? 'checked' : '') +
+                    '><span>' +
+                    name +
+                    '</span><strong>' +
+                    value +
+                    '</strong></label>',
+                )
+                .join('') +
+              '</div><div class="progress" aria-live="polite">' +
+              checked.size +
+              ' of ' +
+              rows.length +
+              ' settings checked</div></div>'
+            : '') +
+          '</section></div>'
+        );
+      }
+      function render(focus = false) {
+        document
+          .querySelectorAll('[data-mode]')
+          .forEach(b =>
+            b.setAttribute('aria-pressed', String(b.dataset.mode === mode)),
+          );
+        main.innerHTML = selected
+          ? detail()
+          : mode === 'gallery'
+          ? gallery()
+          : light();
+        if (focus) {
+          main.focus({ preventScroll: true });
+          window.scrollTo(0, 0);
+        }
+      }
+      document.addEventListener('click', e => {
+        const b = e.target.closest('button');
+        if (!b) return;
+        if (b.dataset.mode) {
+          mode = b.dataset.mode;
+          selected = null;
+          category = null;
+          filter = 'All';
+          render(true);
+        } else if (b.id === 'reset') {
+          mode = 'gallery';
+          filter = 'All';
+          category = null;
+          selected = null;
+          revision = null;
+          favorites = new Set([1]);
+          checks = {};
+          render(true);
+        } else if (b.dataset.filter) {
+          filter = b.dataset.filter;
+          render();
+          main.querySelector('[data-filter="' + filter + '"]')?.focus();
+        } else if (b.dataset.category) {
+          category = b.dataset.category;
+          render(true);
+        } else if (b.dataset.photo) {
+          selected = Number(b.dataset.photo);
+          revision = photos.find(p => p.id === selected).linkedRevision;
+          checklistOpen = false;
+          render(true);
+        } else if (b.hasAttribute('data-back')) {
+          if (selected) {
+            const id = selected;
+            selected = null;
+            render(true);
+            main
+              .querySelector('[data-photo="' + id + '"]')
+              ?.focus({ preventScroll: true });
+          } else if (category) {
+            category = null;
+            render(true);
+          }
+        } else if (b.dataset.revision) {
+          revision = Number(b.dataset.revision);
+          checklistOpen = false;
+          render();
+          main.querySelector('[data-revision="' + revision + '"]')?.focus();
+        } else if (b.hasAttribute('data-use')) {
+          checklistOpen = true;
+          render();
+          main.querySelector('[data-check]')?.focus();
+        } else if (b.hasAttribute('data-favorite')) {
+          favorites.has(selected)
+            ? favorites.delete(selected)
+            : favorites.add(selected);
+          render();
+          main.querySelector('[data-favorite]')?.focus();
+        }
+      });
+      document.addEventListener('change', e => {
+        if (!e.target.hasAttribute('data-check')) return;
+        const key = selected + ':' + revision,
+          i = Number(e.target.dataset.check),
+          set = checks[key] || (checks[key] = new Set());
+        e.target.checked ? set.add(i) : set.delete(i);
+        main.querySelector('.progress').textContent =
+          set.size +
+          ' of ' +
+          settings[photos.find(p => p.id === selected).recipe][revision]
+            .length +
+          ' settings checked';
+      });
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && (selected || category)) {
+          main.querySelector('[data-back]')?.click();
+        }
+      });
+      render();
+    </script>
+  </body>
+</html>

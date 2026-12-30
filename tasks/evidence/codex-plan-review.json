@@ -1,0 +1,8 @@
+{
+  "task": "FUJI-PLAN",
+  "kind": "independent-review",
+  "reviewer": "codex-Galileo-01a2bcc7",
+  "outcome": "PASS",
+  "scope": "Android prototype planning only",
+  "findings": "Independent review identified authorization and evidence gaps. Structured review and verification are required, physical sessions and pilot decisions are gated, and direct results must match transport and session. Standalone build must disable development support. No hardware claims."
+}

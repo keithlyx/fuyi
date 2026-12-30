@@ -1,0 +1,18 @@
+{
+  "task": "FUJI-IDENTITY",
+  "kind": "deterministic-verification",
+  "outcome": "PASS",
+  "commands": [
+    { "command": "npm run check:plan", "exit": 0 },
+    { "command": "npm run typecheck", "exit": 0 },
+    { "command": "npm run lint", "exit": 0 },
+    { "command": "npm run format:check", "exit": 0 },
+    { "command": "npm run test:ci -- --runInBand", "exit": 0, "tests_passed": 75 },
+    { "command": "npm run secrets:check", "exit": 0 },
+    { "command": "gradle -p android :app:assembleDebug --offline --no-daemon", "exit": 0 },
+    { "command": "aapt dump badging and permissions; inspect APK bundle", "exit": 0 }
+  ],
+  "artifact": "android/app/build/outputs/apk/debug/app-debug.apk",
+  "application_id": "com.ricohgrcompanion.xm5.debug",
+  "limitations": "No device or offline launch test performed. Build used installed SDK, JDK and cached dependencies with workspace-local Gradle storage."
+}
